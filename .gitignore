@@ -1,8 +1,33 @@
+# Python
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
 venv/
+.venv/
+derm/
+
+# Environment secrets
 .env
+.env.local
+.env.*.local
+
+# Data / models / outputs
 datasets/
 models/
 outputs/
 logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,53 @@
+experiment:
+  name: skin_segmentation_v1
+  seed: 42
+  output_dir: training/experiments/skin_segmentation_v1
+
+dataset:
+  train_images_dir: ""   # Required: path to training images
+  train_masks_dir: ""    # Required: path to training masks
+  val_images_dir: ""     # Optional: if empty, val_split is used
+  val_masks_dir: ""
+  val_split: 0.2
+  image_size: 512
+  classes:
+    - background
+    - skin
+    - hair
+    - lips
+    - eyes
+    - eyebrows
+    - nose
+    - teeth
+
+augmentation:
+  enabled: true
+  horizontal_flip: true
+  rotation_degrees: 10
+  brightness_jitter: 0.2
+  contrast_jitter: 0.2
+  elastic_transform: true
+  grid_distortion: false
+
+model:
+  architecture: unet      # unet | deeplabv3 | segformer
+  encoder: resnet34
+  pretrained_encoder: true
+  num_classes: 8
+
+training:
+  epochs: 80
+  batch_size: 8
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  loss: dice_ce           # dice | ce | dice_ce
+  device: auto
+
+checkpoint:
+  save_best: true
+  metric: mean_iou
+
+export:
+  onnx: true
+  onnx_opset: 17
+  tensorrt: false

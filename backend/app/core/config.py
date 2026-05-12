@@ -1,17 +1,25 @@
-from dotenv import load_dotenv
-import os
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
-load_dotenv()
 
-class Settings:
-    APP_NAME = os.getenv("APP_NAME")
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    MONGODB_URL = os.getenv("MONGODB_URL")
-    MONGODB_DB = os.getenv("MONGODB_DB")
+    APP_NAME: str = "AI Dermatology Platform"
+    ENVIRONMENT: str = "development"
+    DEBUG: bool = False
 
-    REDIS_URL = os.getenv("REDIS_URL")
+    MONGODB_URL: str = "mongodb://localhost:27017"
+    MONGODB_DB: str = "skin_ai"
 
-    SUPABASE_URL = os.getenv("SUPABASE_URL")
-    SUPABASE_KEY = os.getenv("SUPABASE_KEY")
+    REDIS_URL: str = "redis://localhost:6379"
+
+    SUPABASE_URL: str = ""
+    SUPABASE_KEY: str = ""
+
+    MODEL_DIR: str = "models/"
+    UPLOAD_DIR: str = "uploads/"
+
+    SECRET_KEY: str = "change-me-in-production"
+
 
 settings = Settings()

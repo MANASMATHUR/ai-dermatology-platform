@@ -1,0 +1,58 @@
+experiment:
+  name: acne_detection_v1
+  seed: 42
+  output_dir: training/experiments/acne_detection_v1
+
+dataset:
+  train_dir: ""          # Required: path to training images
+  val_dir: ""            # Required: path to validation images
+  annotation_format: yolo  # yolo | coco
+  classes:
+    - papule
+    - pustule
+    - nodule
+    - whitehead
+    - blackhead
+    - cystic_acne
+  image_size: 640
+  val_split: 0.2         # Used if val_dir is empty
+
+augmentation:
+  enabled: true
+  horizontal_flip: true
+  vertical_flip: false
+  rotation_degrees: 15
+  brightness_jitter: 0.3
+  contrast_jitter: 0.3
+  saturation_jitter: 0.2
+  hue_jitter: 0.05
+  random_crop: true
+  mosaic: true
+  mixup: false
+
+model:
+  architecture: yolov8n   # yolov8n | yolov8s | yolov8m
+  pretrained: true
+  pretrained_weights: ""  # Leave empty to use Ultralytics default
+
+training:
+  epochs: 100
+  batch_size: 16
+  learning_rate: 0.001
+  weight_decay: 0.0005
+  warmup_epochs: 3
+  patience: 20            # Early stopping patience
+  device: auto            # auto | cpu | cuda | mps
+
+class_weights:
+  enabled: true           # Handle class imbalance
+
+checkpoint:
+  save_best: true
+  save_last: true
+  metric: mAP50
+
+export:
+  onnx: true
+  tensorrt: false         # Requires TensorRT installation
+  onnx_opset: 17

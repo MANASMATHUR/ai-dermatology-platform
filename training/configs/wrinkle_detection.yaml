@@ -1,0 +1,43 @@
+experiment:
+  name: wrinkle_detection_v1
+  seed: 42
+  output_dir: training/experiments/wrinkle_detection_v1
+
+dataset:
+  train_dir: ""          # Required: path to training images
+  val_dir: ""
+  annotation_format: yolo
+  classes:
+    - fine_line
+    - wrinkle
+    - deep_wrinkle
+  image_size: 640
+  val_split: 0.2
+
+augmentation:
+  enabled: true
+  horizontal_flip: true
+  rotation_degrees: 10
+  brightness_jitter: 0.2
+  contrast_jitter: 0.3
+  grayscale_prob: 0.1
+
+model:
+  architecture: yolov8s
+  pretrained: true
+
+training:
+  epochs: 80
+  batch_size: 16
+  learning_rate: 0.001
+  device: auto
+  patience: 15
+
+checkpoint:
+  save_best: true
+  metric: mAP50
+
+export:
+  onnx: true
+  tensorrt: false
+  onnx_opset: 17
