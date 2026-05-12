@@ -11,6 +11,23 @@ jobs:
 
     env:
       PYTHONPATH: .
+      APP_NAME: AI Dermatology Platform
+      ENVIRONMENT: testing
+      DEBUG: True
+
+      MONGODB_URL: mongodb://localhost:27017
+      MONGODB_DB: skin_ai
+
+      REDIS_URL: redis://localhost:6379
+
+      SUPABASE_URL: https://example.supabase.co
+      SUPABASE_KEY: fake_key_for_ci
+
+    services:
+      redis:
+        image: redis
+        ports:
+          - 6379:6379
 
     steps:
       - name: Checkout Repository
@@ -30,6 +47,10 @@ jobs:
         run: |
           python -c "from backend.app.main import app; print('FastAPI Loaded Successfully')"
 
-      - name: Basic CI Test
+      - name: Verify Config
+        run: |
+          python -c "from backend.app.core.config import settings; print(settings.MONGODB_URL)"
+
+      - name: Backend CI Passed
         run: |
           python -c "print('Backend CI Passed')"

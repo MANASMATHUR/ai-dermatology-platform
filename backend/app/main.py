@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
 import uvicorn
-
+from backend.app.core.config import settings
 
 # ==========================================
 # Application Lifecycle
@@ -111,3 +111,16 @@ if __name__ == "__main__":
         port=8000,
         reload=True
     )
+
+
+# ==========================================
+# config
+# ==========================================
+
+@app.get("/config-check")
+async def config_check():
+    return {
+        "mongodb": settings.MONGODB_URL,
+        "redis": settings.REDIS_URL,
+        "supabase": settings.SUPABASE_URL
+    }
