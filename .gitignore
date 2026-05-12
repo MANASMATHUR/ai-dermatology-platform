@@ -31,3 +31,8 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+requirements_py313_dev.txt
+requirements_cpu.txt
+requirements_py313.txt
+test_face.jpeg
