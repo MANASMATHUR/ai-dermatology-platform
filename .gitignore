@@ -38,3 +38,6 @@ requirements_py313.txt
 test_face.jpeg
 .github/workflows
 .kiro
+
+.kiro/
+.github/workflows/
