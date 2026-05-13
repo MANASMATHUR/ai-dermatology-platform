@@ -342,3 +342,6 @@ structure.txt
 structure_updated.txt
 structure_cleaned.txt
 tree.txt
+
+# Keep empty storage folders, but not real uploads
+!backend/storage/**/.gitkeep
