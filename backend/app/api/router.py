@@ -15,6 +15,8 @@ from backend.app.api.routes.health_history import router as health_history_route
 from backend.app.api.routes.allergies import router as allergies_router
 from backend.app.api.routes.medications import router as medications_router
 from backend.app.api.routes.lifestyle import router as lifestyle_router
+from backend.app.api.routes.face_scan import router as face_scan_router
+from backend.app.api.routes.analysis import router as analysis_router
 
 api_router = APIRouter()
 
@@ -31,3 +33,5 @@ api_router.include_router(health_history_router)
 api_router.include_router(allergies_router)
 api_router.include_router(medications_router)
 api_router.include_router(lifestyle_router)
+api_router.include_router(face_scan_router)
+api_router.include_router(analysis_router)

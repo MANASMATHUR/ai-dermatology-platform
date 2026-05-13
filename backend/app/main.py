@@ -28,6 +28,8 @@ from backend.app.api.routes.allergies import router as allergies_router
 from backend.app.api.routes.medications import router as medications_router
 from backend.app.api.routes.lifestyle import router as lifestyle_router
 from backend.app.api.routes.upload import router as upload_router
+from backend.app.api.routes.face_scan import router as face_scan_router
+from backend.app.api.routes.analysis import router as analysis_router
 
 configure_logging()
 logger = logging.getLogger(__name__)
@@ -99,6 +101,8 @@ app.include_router(allergies_router)
 app.include_router(medications_router)
 app.include_router(lifestyle_router)
 app.include_router(upload_router)
+app.include_router(face_scan_router)
+app.include_router(analysis_router)
 
 
 # ── Root ──────────────────────────────────────────────────────────────────────
