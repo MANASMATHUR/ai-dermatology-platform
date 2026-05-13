@@ -345,3 +345,21 @@ tree.txt
 
 # Keep empty storage folders, but not real uploads
 !backend/storage/**/.gitkeep
+
+# =========================================================
+# Runtime storage — exclude real uploads, keep .gitkeep
+# =========================================================
+backend/storage/uploads/images/*
+backend/storage/uploads/videos/*
+backend/storage/uploads/3d_scans/*
+backend/storage/uploads/documents/*
+backend/storage/processed/depth_maps/*
+backend/storage/processed/meshes/*
+backend/storage/processed/point_clouds/*
+!backend/storage/uploads/images/.gitkeep
+!backend/storage/uploads/videos/.gitkeep
+!backend/storage/uploads/3d_scans/.gitkeep
+!backend/storage/uploads/documents/.gitkeep
+!backend/storage/processed/depth_maps/.gitkeep
+!backend/storage/processed/meshes/.gitkeep
+!backend/storage/processed/point_clouds/.gitkeep

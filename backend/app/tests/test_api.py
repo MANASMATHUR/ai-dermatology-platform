@@ -77,9 +77,6 @@ async def test_config_status_no_secrets():
 @pytest.mark.asyncio
 async def test_health_endpoint_structure():
     with (
-        patch("backend.app.main.AsyncIOMotorClient", side_effect=Exception("no mongo")),
-        patch("backend.app.main.aioredis", MagicMock(from_url=MagicMock(side_effect=Exception("no redis")))),
-        patch("backend.app.main.httpx.AsyncClient", side_effect=Exception("no supabase")),
         patch("backend.app.api.routes.health.AsyncIOMotorClient", side_effect=Exception("no mongo")),
         patch("backend.app.api.routes.health.aioredis", MagicMock(from_url=MagicMock(side_effect=Exception("no redis")))),
         patch("backend.app.api.routes.health.httpx.AsyncClient", side_effect=Exception("no supabase")),

@@ -4,37 +4,44 @@ import logging
 import uvicorn
 from contextlib import asynccontextmanager
 
-import httpx
-import redis.asyncio as aioredis
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
-from motor.motor_asyncio import AsyncIOMotorClient
 
 from backend.app.core.config import settings
+from backend.app.core.logging import configure_logging
+from backend.app.core.error_handlers import register_error_handlers
 from backend.app.api.middleware.logging_middleware import LoggingMiddleware
 from backend.app.api.middleware.rate_limit import RateLimitMiddleware
+from backend.app.api.middleware.request_id import RequestIDMiddleware
+from backend.app.api.middleware.security_headers import SecurityHeadersMiddleware
 from backend.app.api.routes.skin_analysis import router as skin_analysis_router
 from backend.app.api.routes.realtime_scan import router as realtime_scan_router
 from backend.app.api.routes.health import router as health_router
 from backend.app.api.routes.model_status import router as model_status_router
 from backend.app.api.routes.scan_history import router as scan_history_router
+from backend.app.api.routes.auth import router as auth_router
+from backend.app.api.routes.users import router as users_router
+from backend.app.api.routes.user_profile import router as user_profile_router
+from backend.app.api.routes.skin_profile import router as skin_profile_router
+from backend.app.api.routes.health_history import router as health_history_router
+from backend.app.api.routes.allergies import router as allergies_router
+from backend.app.api.routes.medications import router as medications_router
+from backend.app.api.routes.lifestyle import router as lifestyle_router
+from backend.app.api.routes.upload import router as upload_router
 
+configure_logging()
 logger = logging.getLogger(__name__)
-logging.basicConfig(level=logging.INFO, format="[%(asctime)s] %(levelname)-8s %(name)s — %(message)s")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("Starting AI Dermatology Backend (env=%s)", settings.ENVIRONMENT)
-    # Ensure MongoDB indexes on startup (non-blocking if Mongo is unreachable)
     try:
         from backend.app.db.mongodb import ensure_indexes
         await ensure_indexes()
     except Exception as exc:
         logger.warning("MongoDB index setup skipped: %s", exc)
     yield
-    # Graceful shutdown
     try:
         from backend.app.db.mongodb import close as mongo_close
         from backend.app.db.redis_client import close as redis_close
@@ -45,6 +52,9 @@ async def lifespan(app: FastAPI):
     logger.info("Shutting down AI Dermatology Backend")
 
 
+_docs_url = "/docs" if settings.ENVIRONMENT != "production" else None
+_redoc_url = "/redoc" if settings.ENVIRONMENT != "production" else None
+
 app = FastAPI(
     title="AI Dermatology Platform",
     description=(
@@ -53,17 +63,22 @@ app = FastAPI(
     ),
     version="1.0.0",
     lifespan=lifespan,
-    docs_url="/docs",
-    redoc_url="/redoc",
+    docs_url=_docs_url,
+    redoc_url=_redoc_url,
     openapi_url="/openapi.json",
 )
 
-# ── Middleware (order matters: outermost first) ───────────────────────────────
+# ── Error handlers ────────────────────────────────────────────────────────────
+register_error_handlers(app)
+
+# ── Middleware (outermost first) ──────────────────────────────────────────────
+app.add_middleware(SecurityHeadersMiddleware)
+app.add_middleware(RequestIDMiddleware)
 app.add_middleware(LoggingMiddleware)
 app.add_middleware(RateLimitMiddleware, requests_per_window=120, window_seconds=60)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],   # Restrict in production via settings
+    allow_origins=settings.CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -75,6 +90,15 @@ app.include_router(realtime_scan_router)
 app.include_router(health_router)
 app.include_router(model_status_router)
 app.include_router(scan_history_router)
+app.include_router(auth_router)
+app.include_router(users_router)
+app.include_router(user_profile_router)
+app.include_router(skin_profile_router)
+app.include_router(health_history_router)
+app.include_router(allergies_router)
+app.include_router(medications_router)
+app.include_router(lifestyle_router)
+app.include_router(upload_router)
 
 
 # ── Root ──────────────────────────────────────────────────────────────────────
@@ -83,7 +107,7 @@ async def root():
     return {"status": "success", "message": "AI Dermatology Backend Running", "version": "1.0.0"}
 
 
-# ── Legacy health (kept for backwards compat) ─────────────────────────────────
+# ── Legacy health (backwards compat) ─────────────────────────────────────────
 @app.get("/health", tags=["health"], include_in_schema=False)
 async def legacy_health():
     return {"status": "healthy", "server": "running"}
@@ -99,13 +123,6 @@ async def config_status():
         "supabase_key_set": bool(settings.SUPABASE_KEY),
         "environment": settings.ENVIRONMENT,
     }
-
-
-# ── Global exception handler ──────────────────────────────────────────────────
-@app.exception_handler(Exception)
-async def global_exception_handler(request, exc):
-    logger.exception("Unhandled exception: %s", exc)
-    return JSONResponse(status_code=500, content={"status": "error", "message": str(exc)})
 
 
 if __name__ == "__main__":

@@ -43,15 +43,10 @@ async def test_config_status_no_secrets():
 @pytest.mark.asyncio
 async def test_health_endpoint_structure():
     """Health endpoint must return status and services dict regardless of connectivity."""
-    mock_motor = MagicMock(side_effect=Exception("no mongo"))
-    mock_redis_module = MagicMock()
-    mock_redis_module.from_url = MagicMock(side_effect=Exception("no redis"))
-    mock_httpx = MagicMock(side_effect=Exception("no supabase"))
-
     with (
-        patch("backend.app.main.AsyncIOMotorClient", mock_motor),
-        patch("backend.app.main.aioredis", mock_redis_module),
-        patch("backend.app.main.httpx.AsyncClient", mock_httpx),
+        patch("backend.app.api.routes.health.AsyncIOMotorClient", side_effect=Exception("no mongo")),
+        patch("backend.app.api.routes.health.aioredis", MagicMock(from_url=MagicMock(side_effect=Exception("no redis")))),
+        patch("backend.app.api.routes.health.httpx.AsyncClient", side_effect=Exception("no supabase")),
     ):
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             resp = await client.get("/api/v1/health")
@@ -74,15 +69,15 @@ async def test_health_redis_ok():
     mock_redis_module.from_url = MagicMock(return_value=mock_redis_conn)
 
     with (
-        patch("backend.app.main.AsyncIOMotorClient", side_effect=Exception("no mongo")),
-        patch("backend.app.main.aioredis", mock_redis_module),
-        patch("backend.app.main.httpx.AsyncClient", side_effect=Exception("no supabase")),
+        patch("backend.app.api.routes.health.AsyncIOMotorClient", side_effect=Exception("no mongo")),
+        patch("backend.app.api.routes.health.aioredis", mock_redis_module),
+        patch("backend.app.api.routes.health.httpx.AsyncClient", side_effect=Exception("no supabase")),
     ):
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             resp = await client.get("/api/v1/health")
 
     body = resp.json()
-    assert body["services"]["redis"] == "ok"
+    assert body["services"]["redis"]["status"] == "ok"
 
 
 def test_settings_loads():
