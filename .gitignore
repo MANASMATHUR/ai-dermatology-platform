@@ -1,43 +1,326 @@
-# Python
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-*.egg-info/
-dist/
-build/
+# =========================================================
+# Environment files
+# =========================================================
+.env
+.env.*
+!.env.example
+!.env.local.example
 
-# Virtual environments
+# =========================================================
+# Python virtual environments
+# =========================================================
 venv/
 .venv/
+env/
+ENV/
 derm/
+backend/venv/
+backend/.venv/
 
-# Environment secrets
-.env
-.env.local
-.env.*.local
+# =========================================================
+# Python cache / build files
+# =========================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+.eggs/
+build/
+dist/
+downloads/
+parts/
+sdist/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+MANIFEST
 
-# Data / models / outputs
-datasets/
-models/
-outputs/
+# =========================================================
+# Pytest / coverage / test cache
+# =========================================================
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.cache/
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+
+# =========================================================
+# FastAPI / backend local runtime
+# =========================================================
+*.log
 logs/
+runtime/
+tmp/
+temp/
+uploads/
+media/
+static/uploads/
+backend/uploads/
+backend/media/
+backend/logs/
+backend/tmp/
+backend/temp/
 
-# OS
-.DS_Store
-Thumbs.db
+# =========================================================
+# AI model files - do not commit large models
+# =========================================================
+*.pt
+*.pth
+*.onnx
+*.engine
+*.tflite
+*.h5
+*.pkl
+*.joblib
+*.safetensors
+*.ckpt
+*.weights
 
-# IDE
-.idea/
+ai/models/**/*.pt
+ai/models/**/*.pth
+ai/models/**/*.onnx
+ai/models/**/*.engine
+ai/models/**/*.tflite
+ai/models/**/*.h5
+ai/models/**/*.pkl
+ai/models/**/*.joblib
+ai/models/**/*.safetensors
+ai/models/**/*.ckpt
+ai/models/**/*.weights
+
+backend/models/**/*.pt
+backend/models/**/*.pth
+backend/models/**/*.onnx
+backend/models/**/*.engine
+backend/models/**/*.tflite
+backend/models/**/*.h5
+backend/models/**/*.pkl
+backend/models/**/*.joblib
+backend/models/**/*.safetensors
+backend/models/**/*.ckpt
+backend/models/**/*.weights
+
+!ai/models/README.md
+!backend/models/README.md
+!ai/models/**/.gitkeep
+!backend/models/**/.gitkeep
+
+# =========================================================
+# AI datasets / generated reports / backups
+# =========================================================
+data/raw/
+data/processed/
+data/backups/
+data/exports/
+data/reports/
+ai/datasets/raw/
+ai/datasets/processed/
+ai/experiments/
+ai/runs/
+runs/
+mlruns/
+wandb/
+tensorboard/
+checkpoints/
+outputs/
+predictions/
+reports/generated/
+
+!data/seed/
+!data/seed/**
+!ai/datasets/README.md
+!ai/datasets/**/.gitkeep
+
+# =========================================================
+# Image/document uploads
+# =========================================================
+uploads/
+media/
+*.heic
+*.heif
+*.avif
+
+# =========================================================
+# Node / Next.js / React Native
+# =========================================================
+node_modules/
+.pnpm-store/
+.npm/
+.yarn/
+.yarn-cache/
+
+.next/
+out/
+.vercel/
+.turbo/
+coverage/
+storybook-static/
+
+apps/web/.next/
+apps/web/out/
+apps/web/node_modules/
+apps/web/.vercel/
+apps/web/.turbo/
+
+apps/mobile/node_modules/
+apps/mobile/.expo/
+apps/mobile/.expo-shared/
+apps/mobile/dist/
+apps/mobile/build/
+apps/mobile/web-build/
+
+# =========================================================
+# Flutter
+# =========================================================
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+apps/flutter_app/.dart_tool/
+apps/flutter_app/build/
+apps/flutter_app/.flutter-plugins
+apps/flutter_app/.flutter-plugins-dependencies
+apps/flutter_app/.pub-cache/
+apps/flutter_app/.pub/
+
+# =========================================================
+# Android / iOS generated files
+# =========================================================
+.gradle/
+local.properties
+*.iml
+android/.gradle/
+android/app/build/
+android/build/
+apps/mobile/android/.gradle/
+apps/mobile/android/app/build/
+apps/mobile/android/build/
+apps/flutter_app/android/.gradle/
+apps/flutter_app/android/app/build/
+apps/flutter_app/android/build/
+
+Pods/
+Podfile.lock
+ios/Pods/
+ios/build/
+ios/DerivedData/
+apps/mobile/ios/Pods/
+apps/mobile/ios/build/
+apps/mobile/ios/DerivedData/
+apps/mobile/ios/Podfile.lock
+apps/flutter_app/ios/Pods/
+apps/flutter_app/ios/build/
+apps/flutter_app/ios/DerivedData/
+apps/flutter_app/ios/Podfile.lock
+
+# =========================================================
+# Database files
+# =========================================================
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+dump.rdb
+redis-data/
+postgres-data/
+mongo-data/
+
+# =========================================================
+# Docker / local infra
+# =========================================================
+.docker/
+docker-data/
+docker-volumes/
+infra/local-data/
+*.pid
+
+# =========================================================
+# IDE / editor
+# =========================================================
 .vscode/
+.idea/
 *.swp
+*.swo
+*.swn
+*.bak
+*.tmp
+*.temp
+*.orig
 
-requirements_py313_dev.txt
-requirements_cpu.txt
-requirements_py313.txt
-test_face.jpeg
-.github/workflows
-.kiro
+!.vscode/extensions.json
+!.vscode/settings.example.json
 
-.kiro/
-.github/workflows/
+# =========================================================
+# OS files
+# =========================================================
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# =========================================================
+# Secrets / keys / certificates
+# =========================================================
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets/
+credentials/
+service-account.json
+firebase-service-account.json
+google-services.json
+GoogleService-Info.plist
+
+!secrets/.gitkeep
+!credentials/.gitkeep
+!*.example.pem
+!*.example.key
+!google-services.example.json
+!GoogleService-Info.example.plist
+
+# =========================================================
+# Logs
+# =========================================================
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+uvicorn.log
+gunicorn.log
+celerybeat-schedule
+celerybeat.pid
+
+# =========================================================
+# Generated structure files
+# =========================================================
+structure.txt
+structure_updated.txt
+structure_cleaned.txt
+tree.txt
+
+# =========================================================
+# Temporary wrongly-created quoted folders/files
+# =========================================================
+'apps/
+apps'/
+*'

@@ -1,0 +1,68 @@
+name: Backend CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  backend-test:
+    runs-on: ubuntu-latest
+
+    env:
+      PYTHONPATH: .
+      APP_NAME: AI Dermatology Platform
+      ENVIRONMENT: testing
+      DEBUG: "True"
+
+      MONGODB_URL: mongodb://localhost:27017
+      MONGODB_DB: skin_ai
+
+      REDIS_URL: redis://localhost:6379
+
+      SUPABASE_URL: https://example.supabase.co
+      SUPABASE_KEY: fake_key_for_ci
+
+      SECRET_KEY: ci-secret-key
+
+    services:
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install CI dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install \
+            fastapi==0.115.0 \
+            uvicorn==0.30.6 \
+            pydantic-settings==2.3.4 \
+            python-dotenv==1.0.1 \
+            motor==3.5.1 \
+            redis==5.0.8 \
+            httpx==0.27.2 \
+            pymongo==4.8.0 \
+            pytest==8.3.2 \
+            pytest-asyncio==0.23.8
+
+      - name: Verify FastAPI import
+        run: python -c "from backend.app.main import app; print('FastAPI loaded OK')"
+
+      - name: Verify config
+        run: python -c "from backend.app.core.config import settings; print('Config loaded OK:', settings.ENVIRONMENT)"
+
+      - name: Run tests
+        run: pytest backend/app/tests/test_health.py backend/app/tests/test_phase3.py backend/app/tests/test_pipeline.py backend/app/tests/test_api.py backend/app/tests/test_db.py -v
