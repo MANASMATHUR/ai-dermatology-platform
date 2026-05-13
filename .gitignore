@@ -324,3 +324,21 @@ tree.txt
 'apps/
 apps'/
 *'
+
+# Kiro local/spec files
+.kiro/
+
+# Private/test images
+test_face.jpeg
+test_face.jpg
+test_face.png
+*.heic
+*.heif
+
+# Local generated structure files
+create_full_structure_safe.sh
+project_structure.txt
+structure.txt
+structure_updated.txt
+structure_cleaned.txt
+tree.txt
