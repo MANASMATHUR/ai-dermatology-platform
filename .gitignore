@@ -1,365 +1,206 @@
-# =========================================================
-# Environment files
-# =========================================================
-.env
-.env.*
-!.env.example
-!.env.local.example
+# ============================================================
+# GlowUp / AI Dermatology Platform
+# ============================================================
 
-# =========================================================
-# Python virtual environments
-# =========================================================
-venv/
-.venv/
-env/
-ENV/
-derm/
-backend/venv/
-backend/.venv/
-
-# =========================================================
-# Python cache / build files
-# =========================================================
+# ----------------------------
+# Python
+# ----------------------------
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
-*.egg
+*.pyd
+*.pyo
 *.egg-info/
 .eggs/
-build/
 dist/
-downloads/
-parts/
-sdist/
-wheels/
+build/
+wheelhouse/
 pip-wheel-metadata/
-share/python-wheels/
-MANIFEST
 
-# =========================================================
-# Pytest / coverage / test cache
-# =========================================================
+# Virtual environments
+venv/
+env/
+.venv/
+.derm/
+derm/
+ENV/
+
+# Python tooling
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .coverage
-.coverage.*
+coverage.xml
 htmlcov/
+.cache/
 .tox/
 .nox/
-.cache/
-nosetests.xml
-coverage.xml
-*.cover
-*.py,cover
-.hypothesis/
 
-# =========================================================
-# FastAPI / backend local runtime
-# =========================================================
-*.log
-logs/
-runtime/
-tmp/
-temp/
-uploads/
-media/
-static/uploads/
-backend/uploads/
-backend/media/
-backend/logs/
-backend/tmp/
-backend/temp/
+# ----------------------------
+# Environment / secrets
+# ----------------------------
+.env
+.env.*
+!.env.example
 
-# =========================================================
-# AI model files - do not commit large models
-# =========================================================
+*.pem
+*.key
+*.crt
+*.cert
+*.p12
+*.pfx
+secrets/
+credentials/
+service-account*.json
+google-credentials*.json
+firebase-service-account*.json
+
+# ----------------------------
+# Local datasets - DO NOT PUSH
+# ----------------------------
+datasets/
+dataset/
+data/
+raw_data/
+training_data/
+
+# Dataset archives
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+*.gz
+
+# Large dataset files
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.jsonl
+*.parquet
+*.hdf5
+*.h5ad
+*.mat
+*.npy
+*.npz
+
+# But allow safe examples/docs if needed
+!docs/**/*.csv
+!examples/**/*.csv
+!configs/**/*.json
+!configs/**/*.yaml
+!configs/**/*.yml
+
+# ----------------------------
+# ML models / checkpoints
+# ----------------------------
 *.pt
 *.pth
+*.ckpt
 *.onnx
 *.engine
 *.tflite
+*.pb
 *.h5
+*.keras
 *.pkl
+*.pickle
 *.joblib
 *.safetensors
-*.ckpt
-*.weights
 
-ai/models/**/*.pt
-ai/models/**/*.pth
-ai/models/**/*.onnx
-ai/models/**/*.engine
-ai/models/**/*.tflite
-ai/models/**/*.h5
-ai/models/**/*.pkl
-ai/models/**/*.joblib
-ai/models/**/*.safetensors
-ai/models/**/*.ckpt
-ai/models/**/*.weights
-
-backend/models/**/*.pt
-backend/models/**/*.pth
-backend/models/**/*.onnx
-backend/models/**/*.engine
-backend/models/**/*.tflite
-backend/models/**/*.h5
-backend/models/**/*.pkl
-backend/models/**/*.joblib
-backend/models/**/*.safetensors
-backend/models/**/*.ckpt
-backend/models/**/*.weights
-
-!ai/models/README.md
-!backend/models/README.md
-!ai/models/**/.gitkeep
-!backend/models/**/.gitkeep
-
-# =========================================================
-# AI datasets / generated reports / backups
-# =========================================================
-data/raw/
-data/processed/
-data/backups/
-data/exports/
-data/reports/
-ai/datasets/raw/
-ai/datasets/processed/
-ai/experiments/
-ai/runs/
-runs/
-mlruns/
-wandb/
-tensorboard/
 checkpoints/
-outputs/
-predictions/
-reports/generated/
+runs/
+wandb/
+mlruns/
+artifacts/
+lightning_logs/
+tensorboard/
+logs/training/
 
-!data/seed/
-!data/seed/**
-!ai/datasets/README.md
-!ai/datasets/**/.gitkeep
+# Local model storage
+backend/storage/models/
+backend/storage/checkpoints/
 
-# =========================================================
-# Image/document uploads
-# =========================================================
-uploads/
+# ----------------------------
+# Generated files / uploads
+# ----------------------------
+backend/storage/generated/
+backend/storage/uploads/
+backend/storage/reports/
+backend/storage/masks/
+backend/storage/heatmaps/
+backend/storage/cache/
 media/
-*.heic
-*.heif
-*.avif
+uploads/
+generated/
+outputs/
 
-# =========================================================
-# Node / Next.js / React Native
-# =========================================================
-node_modules/
-.pnpm-store/
-.npm/
-.yarn/
-.yarn-cache/
-
-.next/
-out/
-.vercel/
-.turbo/
-coverage/
-storybook-static/
-
-apps/web/.next/
-apps/web/out/
-apps/web/node_modules/
-apps/web/.vercel/
-apps/web/.turbo/
-
-apps/mobile/node_modules/
-apps/mobile/.expo/
-apps/mobile/.expo-shared/
-apps/mobile/dist/
-apps/mobile/build/
-apps/mobile/web-build/
-
-# =========================================================
-# Flutter
-# =========================================================
-.dart_tool/
-.flutter-plugins
-.flutter-plugins-dependencies
-.pub-cache/
-.pub/
-apps/flutter_app/.dart_tool/
-apps/flutter_app/build/
-apps/flutter_app/.flutter-plugins
-apps/flutter_app/.flutter-plugins-dependencies
-apps/flutter_app/.pub-cache/
-apps/flutter_app/.pub/
-
-# =========================================================
-# Android / iOS generated files
-# =========================================================
-.gradle/
-local.properties
-*.iml
-android/.gradle/
-android/app/build/
-android/build/
-apps/mobile/android/.gradle/
-apps/mobile/android/app/build/
-apps/mobile/android/build/
-apps/flutter_app/android/.gradle/
-apps/flutter_app/android/app/build/
-apps/flutter_app/android/build/
-
-Pods/
-Podfile.lock
-ios/Pods/
-ios/build/
-ios/DerivedData/
-apps/mobile/ios/Pods/
-apps/mobile/ios/build/
-apps/mobile/ios/DerivedData/
-apps/mobile/ios/Podfile.lock
-apps/flutter_app/ios/Pods/
-apps/flutter_app/ios/build/
-apps/flutter_app/ios/DerivedData/
-apps/flutter_app/ios/Podfile.lock
-
-# =========================================================
-# Database files
-# =========================================================
+# ----------------------------
+# Database / local services
+# ----------------------------
+*.db
 *.sqlite
 *.sqlite3
-*.db
-*.db-journal
-*.db-shm
-*.db-wal
-dump.rdb
-redis-data/
-postgres-data/
-mongo-data/
-
-# =========================================================
-# Docker / local infra
-# =========================================================
-.docker/
+mongodb_data/
+postgres_data/
+redis_data/
 docker-data/
-docker-volumes/
-infra/local-data/
-*.pid
 
-# =========================================================
-# IDE / editor
-# =========================================================
+# ----------------------------
+# Logs
+# ----------------------------
+logs/
+*.log
+*.out
+*.err
+uvicorn.log
+gunicorn.log
+
+# ----------------------------
+# OS / editor
+# ----------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
 .vscode/
 .idea/
 *.swp
 *.swo
-*.swn
-*.bak
-*.tmp
-*.temp
-*.orig
+*~
+.nfs*
 
-!.vscode/extensions.json
-!.vscode/settings.example.json
+# ----------------------------
+# Node / frontend
+# ----------------------------
+node_modules/
+.next/
+.nuxt/
+.svelte-kit/
+dist/
+build/
+out/
+.vercel/
+.netlify/
+.turbo/
+coverage/
 
-# =========================================================
-# OS files
-# =========================================================
-.DS_Store
-.AppleDouble
-.LSOverride
-Thumbs.db
-ehthumbs.db
-Desktop.ini
-$RECYCLE.BIN/
-
-# =========================================================
-# Secrets / keys / certificates
-# =========================================================
-*.pem
-*.key
-*.crt
-*.cer
-*.p12
-*.pfx
-*.jks
-*.keystore
-secrets/
-credentials/
-service-account.json
-firebase-service-account.json
-google-services.json
-GoogleService-Info.plist
-
-!secrets/.gitkeep
-!credentials/.gitkeep
-!*.example.pem
-!*.example.key
-!google-services.example.json
-!GoogleService-Info.example.plist
-
-# =========================================================
-# Logs
-# =========================================================
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
-uvicorn.log
-gunicorn.log
-celerybeat-schedule
-celerybeat.pid
 
-# =========================================================
-# Generated structure files
-# =========================================================
-structure.txt
-structure_updated.txt
-structure_cleaned.txt
-tree.txt
+# ----------------------------
+# Docker local overrides
+# ----------------------------
+docker-compose.override.yml
+docker-compose.local.yml
 
-# =========================================================
-# Temporary wrongly-created quoted folders/files
-# =========================================================
-'apps/
-apps'/
-*'
-
-# Kiro local/spec files
+# ----------------------------
+# Kiro / local AI assistant files
+# ----------------------------
 .kiro/
-
-# Private/test images
-test_face.jpeg
-test_face.jpg
-test_face.png
-*.heic
-*.heif
-
-# Local generated structure files
-create_full_structure_safe.sh
-project_structure.txt
-structure.txt
-structure_updated.txt
-structure_cleaned.txt
-tree.txt
-
-# Keep empty storage folders, but not real uploads
-!backend/storage/**/.gitkeep
-
-# =========================================================
-# Runtime storage — exclude real uploads, keep .gitkeep
-# =========================================================
-backend/storage/uploads/images/*
-backend/storage/uploads/videos/*
-backend/storage/uploads/3d_scans/*
-backend/storage/uploads/documents/*
-backend/storage/processed/depth_maps/*
-backend/storage/processed/meshes/*
-backend/storage/processed/point_clouds/*
-!backend/storage/uploads/images/.gitkeep
-!backend/storage/uploads/videos/.gitkeep
-!backend/storage/uploads/3d_scans/.gitkeep
-!backend/storage/uploads/documents/.gitkeep
-!backend/storage/processed/depth_maps/.gitkeep
-!backend/storage/processed/meshes/.gitkeep
-!backend/storage/processed/point_clouds/.gitkeep
+kiro/
