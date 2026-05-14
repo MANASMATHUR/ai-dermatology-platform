@@ -1,4 +1,7 @@
-"""skin_analysis.py — POST /api/v1/analyze/skin upload analysis endpoint."""
+"""skin_analysis.py — Deprecated: use ``backend.app.api.v1.endpoints.skin_analysis``.
+
+This module is no longer registered on the FastAPI app; kept for reference only.
+"""
 from __future__ import annotations
 import json
 import logging

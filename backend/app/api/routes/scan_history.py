@@ -1,23 +1,22 @@
 """scan_history.py — Scan history, progress, and recommendation history REST endpoints."""
 from __future__ import annotations
+
 import logging
-from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from backend.app.api.middleware.auth_middleware import optional_auth
+from backend.app.api.middleware.auth_middleware import require_auth
 from backend.app.services.storage import report_storage_service as rss
 
 logger = logging.getLogger("api.scan_history")
 router = APIRouter(prefix="/api/v1/history", tags=["scan-history"])
 
 
-def _require_user(user_id: str | None, auth: dict | None) -> str:
-    """Resolve user_id from path param or auth token. Raises 400 if missing."""
-    uid = user_id or (auth or {}).get("sub")
-    if not uid or uid == "anonymous":
-        raise HTTPException(status_code=400, detail="user_id is required")
-    return uid
+def _auth_sub(auth: dict) -> str:
+    sub = auth.get("sub")
+    if not sub:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication required")
+    return str(sub)
 
 
 @router.get(
@@ -28,10 +27,12 @@ async def get_user_scans(
     user_id: str,
     limit: int = Query(default=20, ge=1, le=100),
     skip: int = Query(default=0, ge=0),
-    auth: dict | None = Depends(optional_auth),
+    auth: dict = Depends(require_auth),
 ):
-    """Return paginated scan analysis reports for a user, newest first."""
-    uid = _require_user(user_id, auth)
+    """Return paginated scan analysis reports for the authenticated user only."""
+    uid = _auth_sub(auth)
+    if uid != user_id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found.")
     reports = await rss.get_user_reports(uid, limit=limit, skip=skip)
     return {"user_id": uid, "count": len(reports), "skip": skip, "limit": limit, "reports": reports}
 
@@ -43,13 +44,15 @@ async def get_user_scans(
 async def get_skin_progress(
     user_id: str,
     limit: int = Query(default=30, ge=1, le=100),
-    auth: dict | None = Depends(optional_auth),
+    auth: dict = Depends(require_auth),
 ):
     """
     Return a time-ordered list of key skin scores for progress charting.
     Suitable for frontend trend graphs.
     """
-    uid = _require_user(user_id, auth)
+    uid = _auth_sub(auth)
+    if uid != user_id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found.")
     timeline = await rss.get_skin_progress(uid, limit=limit)
     return {
         "user_id": uid,
@@ -66,9 +69,11 @@ async def get_skin_progress(
 async def get_recommendation_history(
     user_id: str,
     limit: int = Query(default=10, ge=1, le=50),
-    auth: dict | None = Depends(optional_auth),
+    auth: dict = Depends(require_auth),
 ):
-    uid = _require_user(user_id, auth)
+    uid = _auth_sub(auth)
+    if uid != user_id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found.")
     history = await rss.get_recommendation_history(uid, limit=limit)
     return {"user_id": uid, "count": len(history), "recommendations": history}
 
@@ -79,11 +84,14 @@ async def get_recommendation_history(
 )
 async def get_report(
     request_id: str,
-    auth: dict | None = Depends(optional_auth),
+    auth: dict = Depends(require_auth),
 ):
     report = await rss.get_report(request_id)
     if report is None:
-        raise HTTPException(status_code=404, detail=f"Report not found: {request_id}")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Report not found.")
+    owner = (report.get("metadata") or {}).get("user_id")
+    if owner != _auth_sub(auth):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Report not found.")
     return report
 
 
@@ -93,9 +101,15 @@ async def get_report(
 )
 async def delete_report(
     request_id: str,
-    auth: dict | None = Depends(optional_auth),
+    auth: dict = Depends(require_auth),
 ):
+    report = await rss.get_report(request_id)
+    if report is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Report not found.")
+    owner = (report.get("metadata") or {}).get("user_id")
+    if owner != _auth_sub(auth):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Report not found.")
     deleted = await rss.delete_report(request_id)
     if not deleted:
-        raise HTTPException(status_code=404, detail=f"Report not found or already deleted: {request_id}")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Report not found or already deleted.")
     return {"deleted": True, "request_id": request_id}

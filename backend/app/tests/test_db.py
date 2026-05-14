@@ -12,6 +12,11 @@ import pytest
 from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app
+from backend.app.core.security import create_access_token
+
+
+def _history_auth_headers(user_id: str = "testuser") -> dict[str, str]:
+    return {"Authorization": f"Bearer {create_access_token(user_id)}"}
 
 
 # ── MongoDB client ────────────────────────────────────────────────────────────
@@ -276,19 +281,16 @@ def test_get_overlay_url_not_configured():
 # ── Scan history API endpoints ────────────────────────────────────────────────
 
 @pytest.mark.asyncio
-async def test_scan_history_missing_user_id():
-    """Whitespace user_id is routed and returns 200 with empty list (MongoDB unreachable)."""
+async def test_scan_history_requires_auth():
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
         r = await c.get("/api/v1/history/testuser/scans")
-    # Route exists and returns 200 with empty reports list when DB is unreachable
-    assert r.status_code == 200
-    assert "reports" in r.json()
+    assert r.status_code == 401
 
 
 @pytest.mark.asyncio
 async def test_scan_history_returns_list():
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
-        r = await c.get("/api/v1/history/testuser/scans")
+        r = await c.get("/api/v1/history/testuser/scans", headers=_history_auth_headers("testuser"))
     assert r.status_code == 200
     body = r.json()
     assert "reports" in body
@@ -298,7 +300,7 @@ async def test_scan_history_returns_list():
 @pytest.mark.asyncio
 async def test_scan_progress_returns_timeline():
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
-        r = await c.get("/api/v1/history/testuser/progress")
+        r = await c.get("/api/v1/history/testuser/progress", headers=_history_auth_headers("testuser"))
     assert r.status_code == 200
     body = r.json()
     assert "timeline" in body
@@ -308,7 +310,10 @@ async def test_scan_progress_returns_timeline():
 @pytest.mark.asyncio
 async def test_recommendation_history_returns_list():
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
-        r = await c.get("/api/v1/history/testuser/recommendations")
+        r = await c.get(
+            "/api/v1/history/testuser/recommendations",
+            headers=_history_auth_headers("testuser"),
+        )
     assert r.status_code == 200
     body = r.json()
     assert "recommendations" in body
@@ -317,25 +322,44 @@ async def test_recommendation_history_returns_list():
 @pytest.mark.asyncio
 async def test_get_report_not_found():
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
-        r = await c.get("/api/v1/history/report/nonexistent-request-id-xyz")
+        r = await c.get(
+            "/api/v1/history/report/nonexistent-request-id-xyz",
+            headers=_history_auth_headers("testuser"),
+        )
     assert r.status_code == 404
 
 
 @pytest.mark.asyncio
 async def test_delete_report_not_found():
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
-        r = await c.delete("/api/v1/history/report/nonexistent-request-id-xyz")
+        r = await c.delete(
+            "/api/v1/history/report/nonexistent-request-id-xyz",
+            headers=_history_auth_headers("testuser"),
+        )
     assert r.status_code == 404
 
 
 @pytest.mark.asyncio
 async def test_scan_history_pagination_params():
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
-        r = await c.get("/api/v1/history/testuser/scans?limit=5&skip=0")
+        r = await c.get(
+            "/api/v1/history/testuser/scans?limit=5&skip=0",
+            headers=_history_auth_headers("testuser"),
+        )
     assert r.status_code == 200
     body = r.json()
     assert body["limit"] == 5
     assert body["skip"] == 0
+
+
+@pytest.mark.asyncio
+async def test_scan_history_user_mismatch_is_404():
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+        r = await c.get(
+            "/api/v1/history/otheruser/scans",
+            headers=_history_auth_headers("testuser"),
+        )
+    assert r.status_code == 404
 
 
 @pytest.mark.asyncio

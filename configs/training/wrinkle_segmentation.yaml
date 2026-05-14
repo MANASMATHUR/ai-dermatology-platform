@@ -1,0 +1,16 @@
+task: wrinkle_segmentation
+model: unet
+image_size: 512
+epochs: 60
+batch_size: 8
+device: auto
+
+dataset:
+  sources:
+    - datasets/extracted/wrinkles/ffhq-wrinkle-dataset
+    - datasets/extracted/wrinkles/weak_wrinkle_masks
+  processed_path: datasets/processed/wrinkles
+
+outputs:
+  checkpoint_dir: backend/storage/models/wrinkles
+  export_onnx: true

@@ -47,6 +47,40 @@ class Settings(BaseSettings):
     MODEL_DIR: str = "models/"
     UPLOAD_DIR: str = "backend/storage/uploads"
 
+    # Skin analysis upload (POST /api/v1/analyze/skin)
+    SKIN_ANALYSIS_MAX_UPLOAD_BYTES: int = Field(default=10 * 1024 * 1024, ge=1)
+    SKIN_ANALYSIS_MAX_IMAGE_PIXELS: int = Field(
+        default=36_000_000,
+        ge=1,
+        description="Reject decoded images larger than width*height (e.g. decompression bomb / huge frames).",
+    )
+    SKIN_ANALYSIS_SCAN_MAX_PER_WINDOW: int = Field(default=20, ge=1)
+    SKIN_ANALYSIS_SCAN_WINDOW_SECONDS: int = Field(default=60, ge=1)
+    SKIN_ANALYSIS_LARGE_UPLOAD_MIN_BYTES: int = Field(
+        default=5 * 1024 * 1024,
+        ge=1,
+        description="Uploads at or above this size count toward abuse throttling.",
+    )
+    SKIN_ANALYSIS_ABUSE_WINDOW_SECONDS: int = Field(default=3600, ge=60)
+    SKIN_ANALYSIS_MAX_LARGE_UPLOADS_PER_WINDOW: int = Field(default=40, ge=1)
+    STORAGE_USE_SIGNED_URLS: bool = Field(
+        default=False,
+        description="If True, Supabase responses use time-limited signed URLs instead of public URLs.",
+    )
+    STORAGE_SIGNED_URL_EXPIRES_SECONDS: int = Field(default=3600, ge=60, le=86400)
+    SKIN_ANALYSIS_MIN_BLUR_DISPLAY: int = Field(
+        default=12,
+        ge=0,
+        le=100,
+        description="HTTP 422 when decoded face image blur display score is below this.",
+    )
+    SKIN_ANALYSIS_MIN_LIGHTING_DISPLAY: int = Field(
+        default=20,
+        ge=0,
+        le=100,
+        description="HTTP 422 when lighting display score is below this.",
+    )
+
     @field_validator("ENVIRONMENT")
     @classmethod
     def validate_environment(cls, value: str) -> str:

@@ -20,8 +20,8 @@ class LoggingMiddleware(BaseHTTPMiddleware):
         )
         try:
             response = await call_next(request)
-        except Exception as exc:
-            logger.exception("Unhandled error request_id=%s: %s", request_id, exc)
+        except Exception:
+            logger.exception("Unhandled error request_id=%s", request_id)
             raise
         elapsed = round((time.monotonic() - t0) * 1000, 1)
         logger.info(

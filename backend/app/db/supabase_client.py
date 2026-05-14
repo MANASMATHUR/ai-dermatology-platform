@@ -46,19 +46,28 @@ def upload_file(bucket: str, path: str, data: bytes, content_type: str = "image/
     Upload bytes to a Supabase Storage bucket.
 
     Returns:
-        {"url": str, "path": str} on success.
+        {"url": str} on success (no raw storage paths exposed to clients when signed/public URL is used).
         {"error": str, "url": None} on failure.
     """
     client = get_client()
     if client is None:
-        return {"error": "supabase_not_configured", "url": None, "path": path}
+        return {"error": "supabase_not_configured", "url": None}
     try:
         client.storage.from_(bucket).upload(path, data, {"content-type": content_type, "upsert": "true"})
-        url = client.storage.from_(bucket).get_public_url(path)
-        return {"url": url, "path": path}
-    except Exception as exc:
-        logger.warning("Supabase upload failed bucket=%s path=%s: %s", bucket, path, exc)
-        return {"error": str(exc), "url": None, "path": path}
+        if settings.STORAGE_USE_SIGNED_URLS:
+            signed = client.storage.from_(bucket).create_signed_url(path, settings.STORAGE_SIGNED_URL_EXPIRES_SECONDS)
+            if isinstance(signed, dict):
+                url = signed.get("signedURL") or signed.get("signedUrl") or signed.get("signed_url")
+            else:
+                url = str(signed) if signed else None
+            if not url:
+                return {"error": "signed_url_failed", "url": None}
+        else:
+            url = client.storage.from_(bucket).get_public_url(path)
+        return {"url": url}
+    except Exception:
+        logger.warning("Supabase upload failed bucket=%s", bucket)
+        return {"error": "upload_failed", "url": None}
 
 
 def get_public_url(bucket: str, path: str) -> str | None:
@@ -79,8 +88,8 @@ def delete_file(bucket: str, path: str) -> bool:
     try:
         client.storage.from_(bucket).remove([path])
         return True
-    except Exception as exc:
-        logger.warning("Supabase delete failed bucket=%s path=%s: %s", bucket, path, exc)
+    except Exception:
+        logger.warning("Supabase delete failed bucket=%s", bucket)
         return False
 
 

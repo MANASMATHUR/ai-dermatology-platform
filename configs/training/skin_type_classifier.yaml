@@ -1,0 +1,23 @@
+task: skin_type_classification
+model: mobilenet_v3_small
+image_size: 224
+epochs: 25
+batch_size: 32
+learning_rate: 0.0003
+num_workers: 4
+seed: 42
+device: auto
+
+dataset:
+  processed_path: datasets/processed/skin_type
+
+classes:
+  - combination
+  - dry
+  - normal
+  - oily
+
+outputs:
+  checkpoint_dir: backend/storage/models/skin_type
+  best_model_name: skin_type_mobilenet_best.pth
+  export_torchscript: true

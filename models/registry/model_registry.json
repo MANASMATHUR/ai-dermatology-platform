@@ -1,0 +1,62 @@
+{
+  "acne_detection": {
+    "task": "object_detection",
+    "preferred_runtime": "pytorch",
+    "framework": "yolo",
+    "weights_path": "models/weights/acne/yolo_acne.pt",
+    "onnx_path": "models/onnx/acne_detector.onnx",
+    "tensorrt_path": "models/tensorrt/acne_detector.engine",
+    "classes": [
+      "blackhead",
+      "whitehead",
+      "papule",
+      "pustule",
+      "nodule",
+      "cystic",
+      "dark_spot"
+    ],
+    "required": false
+  },
+  "pigmentation_detection": {
+    "task": "object_detection_or_segmentation",
+    "preferred_runtime": "pytorch",
+    "framework": "yolo_or_detectron2",
+    "weights_path": "models/weights/pigmentation/yolo_spots.pt",
+    "onnx_path": "models/onnx/pigmentation_detector.onnx",
+    "tensorrt_path": "models/tensorrt/pigmentation_detector.engine",
+    "classes": [
+      "dark_spot",
+      "pih_like_mark",
+      "melasma_like_patch",
+      "uneven_tone_area"
+    ],
+    "required": false
+  },
+  "skin_segmentation": {
+    "task": "segmentation",
+    "preferred_runtime": "onnx",
+    "framework": "unet_or_deeplabv3_or_sam",
+    "weights_path": "models/weights/skin_segmentation/unet_skin.pt",
+    "onnx_path": "models/onnx/skin_segmenter.onnx",
+    "tensorrt_path": "models/tensorrt/skin_segmenter.engine",
+    "classes": ["skin"],
+    "required": false
+  },
+  "aging_analysis": {
+    "task": "cv_plus_optional_model",
+    "preferred_runtime": "opencv",
+    "framework": "opencv_with_future_onnx",
+    "weights_path": "models/weights/aging_wrinkles/aging_model.pt",
+    "onnx_path": "models/onnx/aging_analyzer.onnx",
+    "tensorrt_path": "models/tensorrt/aging_analyzer.engine",
+    "required": false
+  },
+  "skin_tone": {
+    "task": "color_analysis",
+    "preferred_runtime": "opencv",
+    "framework": "opencv_with_future_model",
+    "weights_path": "models/weights/skin_tone/skin_tone_model.pt",
+    "onnx_path": "models/onnx/skin_tone_estimator.onnx",
+    "required": false
+  }
+}

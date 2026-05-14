@@ -1,0 +1,4 @@
+task: aging_wrinkles
+epochs: 50
+image_size: 384
+batch: 16

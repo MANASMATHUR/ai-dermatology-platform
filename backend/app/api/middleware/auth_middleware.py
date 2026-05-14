@@ -17,8 +17,8 @@ def optional_auth(credentials: HTTPAuthorizationCredentials | None = Depends(_be
         return None
     try:
         return decode_token(credentials.credentials)
-    except Exception as exc:
-        logger.warning("Auth token invalid: %s", exc)
+    except Exception:
+        logger.warning("Auth token invalid")
         return None
 
 
@@ -28,6 +28,6 @@ def require_auth(credentials: HTTPAuthorizationCredentials | None = Depends(_bea
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication required")
     try:
         return decode_token(credentials.credentials)
-    except Exception as exc:
-        logger.warning("Auth failed: %s", exc)
+    except Exception:
+        logger.warning("Auth failed")
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token")

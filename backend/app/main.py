@@ -14,7 +14,7 @@ from backend.app.api.middleware.logging_middleware import LoggingMiddleware
 from backend.app.api.middleware.rate_limit import RateLimitMiddleware
 from backend.app.api.middleware.request_id import RequestIDMiddleware
 from backend.app.api.middleware.security_headers import SecurityHeadersMiddleware
-from backend.app.api.routes.skin_analysis import router as skin_analysis_router
+from backend.app.api.v1.router import api_router as api_v1_router
 from backend.app.api.routes.realtime_scan import router as realtime_scan_router
 from backend.app.api.routes.health import router as health_router
 from backend.app.api.routes.model_status import router as model_status_router
@@ -30,6 +30,8 @@ from backend.app.api.routes.lifestyle import router as lifestyle_router
 from backend.app.api.routes.upload import router as upload_router
 from backend.app.api.routes.face_scan import router as face_scan_router
 from backend.app.api.routes.analysis import router as analysis_router
+from backend.app.api.routes.skin_journey import router as skin_journey_router
+from backend.app.api.v1.analyze_skin import router as analyze_skin_router
 
 configure_logging()
 logger = logging.getLogger(__name__)
@@ -87,7 +89,7 @@ app.add_middleware(
 )
 
 # ── Routers ───────────────────────────────────────────────────────────────────
-app.include_router(skin_analysis_router)
+app.include_router(api_v1_router)
 app.include_router(realtime_scan_router)
 app.include_router(health_router)
 app.include_router(model_status_router)
@@ -103,6 +105,7 @@ app.include_router(lifestyle_router)
 app.include_router(upload_router)
 app.include_router(face_scan_router)
 app.include_router(analysis_router)
+app.include_router(analyze_skin_router)
 
 
 # ── Root ──────────────────────────────────────────────────────────────────────

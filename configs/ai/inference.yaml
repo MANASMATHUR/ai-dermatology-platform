@@ -1,0 +1,2 @@
+runtime_priority: [tensorrt, onnx, pytorch, classical_cv]
+registry_path: models/registry/model_registry.json

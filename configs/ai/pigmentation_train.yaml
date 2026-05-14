@@ -1,0 +1,4 @@
+task: pigmentation
+epochs: 100
+image_size: 640
+batch: 16

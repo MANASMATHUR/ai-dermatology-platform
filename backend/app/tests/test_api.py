@@ -131,13 +131,39 @@ async def test_model_status_endpoint():
         assert m["status"] in ("loaded", "not_loaded", "error")
 
 
+@pytest.mark.asyncio
+async def test_analyze_skin_jpeg_with_png_extension_rejected():
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+        r = await c.post(
+            "/api/v1/analyze/skin",
+            files={"image": ("wrong.png", _jpeg_bytes(), "image/jpeg")},
+        )
+    assert r.status_code == 400
+
+
+def test_resolve_model_path_blocks_traversal():
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+
+    from backend.app.services.inference import model_loader
+
+    with TemporaryDirectory() as td:
+        p = Path(td) / "safe" / "w.onnx"
+        p.parent.mkdir(parents=True)
+        p.write_bytes(b"x")
+        with patch.object(model_loader.settings, "MODEL_DIR", td):
+            assert model_loader.resolve_model_path("safe/w.onnx") == p.resolve()
+            assert model_loader.resolve_model_path("../../outside") is None
+            assert model_loader.resolve_model_path("/etc/passwd") is None
+
+
 # ── Skin analysis: validation errors ─────────────────────────────────────────
 
 @pytest.mark.asyncio
 async def test_analyze_skin_no_file():
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
         r = await c.post("/api/v1/analyze/skin")
-    assert r.status_code == 422  # FastAPI validation error
+    assert r.status_code == 400
 
 
 @pytest.mark.asyncio
@@ -147,7 +173,7 @@ async def test_analyze_skin_wrong_content_type():
             "/api/v1/analyze/skin",
             files={"image": ("test.txt", b"not an image", "text/plain")},
         )
-    assert r.status_code == 415
+    assert r.status_code == 400
 
 
 @pytest.mark.asyncio
@@ -190,12 +216,18 @@ async def test_analyze_skin_jpeg_success():
             "/api/v1/analyze/skin",
             files={"image": ("face.jpg", _jpeg_bytes(), "image/jpeg")},
         )
-    # Either success or quality-rejected — both are valid without a real face image
     assert r.status_code in (200, 422)
     body = r.json()
     assert "request_id" in body
     assert "status" in body
     assert "disclaimer" in body
+    if r.status_code == 200:
+        assert body.get("success") is True
+        assert "scan_report" in body
+        assert body.get("scan_report", {}).get("request_id") or body.get("request_id")
+    else:
+        assert body.get("success") is False
+        assert "image_quality" in body or "reason_codes" in body
 
 
 @pytest.mark.asyncio
@@ -208,6 +240,7 @@ async def test_analyze_skin_png_success():
     assert r.status_code in (200, 422)
     body = r.json()
     assert "disclaimer" in body
+    assert "status" in body
 
 
 @pytest.mark.asyncio

@@ -21,8 +21,8 @@ def get_current_user(
     try:
         payload = decode_token(credentials.credentials)
         return payload
-    except Exception as exc:
-        logger.warning("JWT decode failed: %s", exc)
+    except Exception:
+        logger.warning("JWT decode failed")
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token")
 
 

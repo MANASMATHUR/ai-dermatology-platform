@@ -1,0 +1,22 @@
+task: acne_detection
+model: yolov8n
+image_size: 640
+epochs: 80
+batch_size: 16
+device: auto
+
+dataset:
+  name: acne04
+  raw_path: datasets/extracted/acne/ACNE04
+  processed_path: datasets/processed/acne
+  split:
+    train: 0.7
+    val: 0.2
+    test: 0.1
+
+classes:
+  - acne_like_lesion
+
+outputs:
+  checkpoint_dir: backend/storage/models/acne
+  export_onnx: true

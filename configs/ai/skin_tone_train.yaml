@@ -1,0 +1,4 @@
+task: skin_tone
+epochs: 40
+image_size: 224
+batch: 32

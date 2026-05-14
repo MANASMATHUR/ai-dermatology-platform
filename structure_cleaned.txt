@@ -1,0 +1,1775 @@
+.
+├── .dockerignore
+├── .editorconfig
+├── .env
+├── .env.example
+├── .env.local.example
+├── .eslintrc.json
+├── .github
+│   ├── ISSUE_TEMPLATE
+│   │   ├── bug_report.md
+│   │   └── feature_request.md
+│   ├── pull_request_template.md
+│   └── workflows
+│       ├── backend-ci.yml
+│       ├── deploy.yml
+│       ├── docker-build.yml
+│       ├── frontend-ci.yml
+│       ├── mobile-ci.yml
+│       └── security-scan.yml
+├── .gitignore
+├── .kiro
+│   ├── specs
+│   │   └── ai-dermatology-backend
+│   │       ├── design.md
+│   │       ├── requirements.md
+│   │       └── tasks.md
+│   └── steering
+│       └── project-rules.md
+├── .prettierrc
+├── .python-version
+├── LICENSE
+├── Makefile
+├── README.md
+├── ai
+│   ├── README.md
+│   ├── datasets
+│   │   ├── README.md
+│   │   ├── annotations
+│   │   │   ├── acne
+│   │   │   ├── aging_wrinkles
+│   │   │   ├── hair_scalp
+│   │   │   ├── pigmentation
+│   │   │   └── skin_segmentation
+│   │   ├── processed
+│   │   │   ├── acne
+│   │   │   ├── aging_wrinkles
+│   │   │   ├── hair_scalp
+│   │   │   ├── pigmentation
+│   │   │   ├── skin_segmentation
+│   │   │   └── skin_tone
+│   │   ├── raw
+│   │   │   ├── acne
+│   │   │   ├── aging_wrinkles
+│   │   │   ├── hair_scalp
+│   │   │   ├── pigmentation
+│   │   │   ├── skin_segmentation
+│   │   │   └── skin_tone
+│   │   └── splits
+│   │       ├── test.csv
+│   │       ├── train.csv
+│   │       └── val.csv
+│   ├── experiments
+│   │   ├── acne
+│   │   ├── aging
+│   │   ├── haircare
+│   │   ├── pigmentation
+│   │   └── segmentation
+│   ├── models
+│   │   ├── README.md
+│   │   ├── acne
+│   │   │   ├── classifier
+│   │   │   └── yolo
+│   │   ├── aging
+│   │   ├── haircare
+│   │   ├── onnx
+│   │   ├── pigmentation
+│   │   ├── segmentation
+│   │   ├── skin_tone
+│   │   └── tensorrt
+│   ├── notebooks
+│   │   ├── acne_eda.ipynb
+│   │   ├── pigmentation_eda.ipynb
+│   │   ├── review_trust_analysis.ipynb
+│   │   └── skin_tone_bias_check.ipynb
+│   └── training
+│       ├── __init__.py
+│       ├── callbacks
+│       │   ├── checkpoint_callback.py
+│       │   ├── early_stopping.py
+│       │   ├── model_version_callback.py
+│       │   └── tensorboard_logger.py
+│       ├── configs
+│       │   ├── acne_classifier.yaml
+│       │   ├── acne_yolo.yaml
+│       │   ├── hair_scalp_detector.yaml
+│       │   ├── pigmentation_detector.yaml
+│       │   ├── skin_segmentation_unet.yaml
+│       │   ├── skin_tone_classifier.yaml
+│       │   └── wrinkle_detector.yaml
+│       ├── data
+│       │   ├── augmentation.py
+│       │   ├── class_balance.py
+│       │   ├── dataset_loader.py
+│       │   ├── split_generator.py
+│       │   ├── transforms.py
+│       │   └── validation.py
+│       ├── export
+│       │   ├── export_onnx.py
+│       │   ├── export_tensorrt.py
+│       │   ├── export_torchscript.py
+│       │   └── validate_export.py
+│       ├── metrics
+│       │   ├── calibration_metrics.py
+│       │   ├── classification_metrics.py
+│       │   ├── detection_metrics.py
+│       │   ├── fairness_metrics.py
+│       │   └── segmentation_metrics.py
+│       ├── train.py
+│       └── trainers
+│           ├── aging_trainer.py
+│           ├── base_trainer.py
+│           ├── classifier_trainer.py
+│           ├── haircare_trainer.py
+│           ├── pigmentation_trainer.py
+│           ├── segmentation_trainer.py
+│           └── yolo_trainer.py
+├── apps
+│   ├── flutter_app
+│   │   ├── README.md
+│   │   ├── analysis_options.yaml
+│   │   ├── android
+│   │   ├── assets
+│   │   │   ├── icons
+│   │   │   └── images
+│   │   ├── ios
+│   │   ├── lib
+│   │   │   ├── app.dart
+│   │   │   ├── core
+│   │   │   │   ├── config
+│   │   │   │   │   ├── env.dart
+│   │   │   │   │   └── routes.dart
+│   │   │   │   ├── network
+│   │   │   │   │   ├── api_client.dart
+│   │   │   │   │   └── interceptors.dart
+│   │   │   │   ├── storage
+│   │   │   │   │   ├── local_cache.dart
+│   │   │   │   │   └── secure_storage.dart
+│   │   │   │   └── utils
+│   │   │   │       ├── date_utils.dart
+│   │   │   │       ├── image_utils.dart
+│   │   │   │       └── validators.dart
+│   │   │   ├── features
+│   │   │   │   ├── ai_chat
+│   │   │   │   ├── auth
+│   │   │   │   ├── dashboard
+│   │   │   │   ├── dermatologists
+│   │   │   │   ├── diet
+│   │   │   │   ├── environment
+│   │   │   │   ├── glowup
+│   │   │   │   ├── haircare
+│   │   │   │   ├── health_records
+│   │   │   │   ├── inventory
+│   │   │   │   ├── product_analyzer
+│   │   │   │   ├── progress
+│   │   │   │   ├── routines
+│   │   │   │   └── skin_scan
+│   │   │   ├── main.dart
+│   │   │   └── shared
+│   │   │       ├── models
+│   │   │       ├── theme
+│   │   │       └── widgets
+│   │   ├── pubspec.yaml
+│   │   └── test
+│   │       ├── skin_scan_test.dart
+│   │       └── widget_test.dart
+│   ├── mobile
+│   │   ├── README.md
+│   │   ├── __tests__
+│   │   │   ├── App.test.tsx
+│   │   │   └── scan.test.tsx
+│   │   ├── android
+│   │   ├── app.json
+│   │   ├── assets
+│   │   │   ├── icon.png
+│   │   │   ├── images
+│   │   │   └── splash.png
+│   │   ├── babel.config.js
+│   │   ├── eas.json
+│   │   ├── ios
+│   │   ├── metro.config.js
+│   │   ├── package.json
+│   │   ├── src
+│   │   │   ├── app
+│   │   │   │   ├── App.tsx
+│   │   │   │   ├── navigation
+│   │   │   │   │   ├── AuthNavigator.tsx
+│   │   │   │   │   ├── MainTabs.tsx
+│   │   │   │   │   ├── RootNavigator.tsx
+│   │   │   │   │   └── linking.ts
+│   │   │   │   └── providers
+│   │   │   │       ├── AuthProvider.tsx
+│   │   │   │       ├── NotificationProvider.tsx
+│   │   │   │       ├── QueryProvider.tsx
+│   │   │   │       └── ThemeProvider.tsx
+│   │   │   ├── components
+│   │   │   │   ├── camera
+│   │   │   │   │   ├── FaceCamera.tsx
+│   │   │   │   │   ├── HeatmapPreview.tsx
+│   │   │   │   │   └── QualityOverlay.tsx
+│   │   │   │   ├── charts
+│   │   │   │   │   ├── ConsistencyChart.tsx
+│   │   │   │   │   └── ProgressChart.tsx
+│   │   │   │   ├── common
+│   │   │   │   │   ├── Button.tsx
+│   │   │   │   │   ├── Card.tsx
+│   │   │   │   │   ├── Input.tsx
+│   │   │   │   │   ├── Loader.tsx
+│   │   │   │   │   └── Modal.tsx
+│   │   │   │   ├── products
+│   │   │   │   │   ├── IngredientList.tsx
+│   │   │   │   │   └── ProductCard.tsx
+│   │   │   │   └── skin
+│   │   │   │       ├── ScanCard.tsx
+│   │   │   │       ├── ScanReport.tsx
+│   │   │   │       └── SkinScore.tsx
+│   │   │   ├── hooks
+│   │   │   │   ├── useAuth.ts
+│   │   │   │   ├── useCamera.ts
+│   │   │   │   ├── useLocation.ts
+│   │   │   │   ├── useNotifications.ts
+│   │   │   │   └── useOfflineQueue.ts
+│   │   │   ├── screens
+│   │   │   │   ├── auth
+│   │   │   │   │   ├── LoginScreen.tsx
+│   │   │   │   │   ├── OtpScreen.tsx
+│   │   │   │   │   └── RegisterScreen.tsx
+│   │   │   │   ├── chat
+│   │   │   │   │   └── AiChatScreen.tsx
+│   │   │   │   ├── dashboard
+│   │   │   │   │   └── DashboardScreen.tsx
+│   │   │   │   ├── diet
+│   │   │   │   │   ├── DietPlanScreen.tsx
+│   │   │   │   │   ├── FoodJournalScreen.tsx
+│   │   │   │   │   └── WaterTrackerScreen.tsx
+│   │   │   │   ├── doctors
+│   │   │   │   │   ├── AppointmentBookingScreen.tsx
+│   │   │   │   │   ├── AppointmentDetailsScreen.tsx
+│   │   │   │   │   ├── DoctorProfileScreen.tsx
+│   │   │   │   │   ├── DoctorSearchScreen.tsx
+│   │   │   │   │   └── TeleconsultationScreen.tsx
+│   │   │   │   ├── environment
+│   │   │   │   │   ├── EnvironmentAdviceScreen.tsx
+│   │   │   │   │   ├── PollutionRoutineScreen.tsx
+│   │   │   │   │   └── UVIndexScreen.tsx
+│   │   │   │   ├── glowup
+│   │   │   │   │   ├── BeforeAfterScreen.tsx
+│   │   │   │   │   ├── ChallengeScreen.tsx
+│   │   │   │   │   └── GlowUpPlannerScreen.tsx
+│   │   │   │   ├── haircare
+│   │   │   │   │   ├── HairRoutineScreen.tsx
+│   │   │   │   │   ├── HaircareScreen.tsx
+│   │   │   │   │   └── ScalpScanScreen.tsx
+│   │   │   │   ├── inventory
+│   │   │   │   │   ├── AddProductScreen.tsx
+│   │   │   │   │   ├── ExpiryAlertsScreen.tsx
+│   │   │   │   │   └── InventoryScreen.tsx
+│   │   │   │   ├── products
+│   │   │   │   │   ├── ProductAnalyzerScreen.tsx
+│   │   │   │   │   ├── ProductCompareScreen.tsx
+│   │   │   │   │   ├── ProductLabelScanScreen.tsx
+│   │   │   │   │   ├── ProductScoreScreen.tsx
+│   │   │   │   │   └── ReviewMonitorScreen.tsx
+│   │   │   │   ├── profile
+│   │   │   │   │   ├── AllergyScreen.tsx
+│   │   │   │   │   ├── HealthHistoryScreen.tsx
+│   │   │   │   │   ├── LifestyleScreen.tsx
+│   │   │   │   │   └── SkinProfileScreen.tsx
+│   │   │   │   ├── progress
+│   │   │   │   │   ├── ProductEffectivenessScreen.tsx
+│   │   │   │   │   └── ProgressScreen.tsx
+│   │   │   │   ├── records
+│   │   │   │   │   ├── HealthRecordsScreen.tsx
+│   │   │   │   │   ├── PrescriptionVaultScreen.tsx
+│   │   │   │   │   └── UploadRecordScreen.tsx
+│   │   │   │   ├── routines
+│   │   │   │   │   ├── MorningRoutineScreen.tsx
+│   │   │   │   │   ├── NightRoutineScreen.tsx
+│   │   │   │   │   ├── RoutineRemindersScreen.tsx
+│   │   │   │   │   └── RoutineScreen.tsx
+│   │   │   │   ├── scan
+│   │   │   │   │   ├── CameraScanScreen.tsx
+│   │   │   │   │   ├── CompareScansScreen.tsx
+│   │   │   │   │   ├── RealtimeScanScreen.tsx
+│   │   │   │   │   ├── ScanResultScreen.tsx
+│   │   │   │   │   └── UploadScanScreen.tsx
+│   │   │   │   └── settings
+│   │   │   │       ├── NotificationSettingsScreen.tsx
+│   │   │   │       ├── PrivacyScreen.tsx
+│   │   │   │       └── SettingsScreen.tsx
+│   │   │   ├── services
+│   │   │   │   ├── apiClient.ts
+│   │   │   │   ├── authService.ts
+│   │   │   │   ├── doctorService.ts
+│   │   │   │   ├── locationService.ts
+│   │   │   │   ├── notificationService.ts
+│   │   │   │   ├── productService.ts
+│   │   │   │   ├── routineService.ts
+│   │   │   │   ├── scanService.ts
+│   │   │   │   └── storageService.ts
+│   │   │   ├── store
+│   │   │   │   ├── authStore.ts
+│   │   │   │   ├── offlineStore.ts
+│   │   │   │   ├── profileStore.ts
+│   │   │   │   └── scanStore.ts
+│   │   │   ├── types
+│   │   │   │   ├── doctor.ts
+│   │   │   │   ├── product.ts
+│   │   │   │   ├── routine.ts
+│   │   │   │   ├── skin.ts
+│   │   │   │   └── user.ts
+│   │   │   └── utils
+│   │   │       ├── date.ts
+│   │   │       ├── imageUtils.ts
+│   │   │       ├── permissions.ts
+│   │   │       └── validation.ts
+│   │   └── tsconfig.json
+│   └── web
+│       ├── README.md
+│       ├── e2e
+│       │   ├── auth.spec.ts
+│       │   ├── booking.spec.ts
+│       │   ├── product-analyzer.spec.ts
+│       │   └── scan.spec.ts
+│       ├── middleware.ts
+│       ├── next.config.js
+│       ├── package.json
+│       ├── postcss.config.js
+│       ├── public
+│       │   ├── assets
+│       │   │   ├── icons
+│       │   │   └── images
+│       │   ├── favicon.ico
+│       │   ├── logo.svg
+│       │   └── manifest.json
+│       ├── src
+│       │   ├── app
+│       │   │   ├── ai-chat
+│       │   │   │   └── page.tsx
+│       │   │   ├── ai-skin-scan
+│       │   │   │   ├── compare
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── live-scan
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── page.tsx
+│       │   │   │   ├── report
+│       │   │   │   └── upload
+│       │   │   │       └── page.tsx
+│       │   │   ├── community
+│       │   │   │   ├── expert-answers
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── page.tsx
+│       │   │   │   ├── posts
+│       │   │   │   └── skin-groups
+│       │   │   │       └── page.tsx
+│       │   │   ├── dashboard
+│       │   │   │   ├── alerts
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── daily-plan
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── layout.tsx
+│       │   │   │   ├── page.tsx
+│       │   │   │   └── skin-score
+│       │   │   │       └── page.tsx
+│       │   │   ├── dermatologists
+│       │   │   │   ├── appointments
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── book
+│       │   │   │   ├── page.tsx
+│       │   │   │   ├── search
+│       │   │   │   │   └── page.tsx
+│       │   │   │   └── teleconsultation
+│       │   │   ├── diet
+│       │   │   │   ├── meal-plan
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── page.tsx
+│       │   │   │   ├── skin-food-journal
+│       │   │   │   │   └── page.tsx
+│       │   │   │   └── water-tracker
+│       │   │   │       └── page.tsx
+│       │   │   ├── doctor-portal
+│       │   │   │   ├── ai-case-summary
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── appointments
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── dashboard
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── patients
+│       │   │   │   │   └── page.tsx
+│       │   │   │   └── prescriptions
+│       │   │   │       └── page.tsx
+│       │   │   ├── environment
+│       │   │   │   ├── page.tsx
+│       │   │   │   ├── pollution-advice
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── uv-index
+│       │   │   │   │   └── page.tsx
+│       │   │   │   └── weather-routine
+│       │   │   │       └── page.tsx
+│       │   │   ├── error.tsx
+│       │   │   ├── globals.css
+│       │   │   ├── glow-up-planner
+│       │   │   │   ├── before-after
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── challenges
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── page.tsx
+│       │   │   │   └── plans
+│       │   │   ├── haircare
+│       │   │   │   ├── hair-routine
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── hairfall-tracker
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── page.tsx
+│       │   │   │   ├── scalp-scan
+│       │   │   │   │   └── page.tsx
+│       │   │   │   └── trichologist
+│       │   │   │       └── page.tsx
+│       │   │   ├── health-records
+│       │   │   │   ├── ai-summary
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── page.tsx
+│       │   │   │   ├── prescriptions
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── reports
+│       │   │   │   │   └── page.tsx
+│       │   │   │   └── upload
+│       │   │   │       └── page.tsx
+│       │   │   ├── inventory
+│       │   │   │   ├── add-product
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── expiry
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── page.tsx
+│       │   │   │   ├── reorder
+│       │   │   │   │   └── page.tsx
+│       │   │   │   └── usage-calendar
+│       │   │   │       └── page.tsx
+│       │   │   ├── layout.tsx
+│       │   │   ├── loading.tsx
+│       │   │   ├── not-found.tsx
+│       │   │   ├── page.tsx
+│       │   │   ├── payments
+│       │   │   │   ├── checkout
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── invoices
+│       │   │   │   │   └── page.tsx
+│       │   │   │   └── subscriptions
+│       │   │   │       └── page.tsx
+│       │   │   ├── product-analyzer
+│       │   │   │   ├── compare-products
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── ingredient-checker
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── page.tsx
+│       │   │   │   ├── product-score
+│       │   │   │   ├── review-monitor
+│       │   │   │   │   └── page.tsx
+│       │   │   │   └── scan-label
+│       │   │   │       └── page.tsx
+│       │   │   ├── profile
+│       │   │   │   ├── allergies
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── budget-preferences
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── health-history
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── lifestyle
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── medications
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── page.tsx
+│       │   │   │   └── skin-profile
+│       │   │   │       └── page.tsx
+│       │   │   ├── progress
+│       │   │   │   ├── acne
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── glow-score
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── page.tsx
+│       │   │   │   ├── pigmentation
+│       │   │   │   │   └── page.tsx
+│       │   │   │   └── product-effectiveness
+│       │   │   │       └── page.tsx
+│       │   │   ├── recommendations
+│       │   │   │   ├── budget-routine
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── nearby-products
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── page.tsx
+│       │   │   │   └── product-suggestions
+│       │   │   │       └── page.tsx
+│       │   │   ├── routines
+│       │   │   │   ├── morning
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── night
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── page.tsx
+│       │   │   │   ├── reminders
+│       │   │   │   │   └── page.tsx
+│       │   │   │   ├── routine-conflicts
+│       │   │   │   │   └── page.tsx
+│       │   │   │   └── weekly
+│       │   │   │       └── page.tsx
+│       │   │   └── skin-history
+│       │   │       ├── add-entry
+│       │   │       │   └── page.tsx
+│       │   │       ├── journey
+│       │   │       │   └── page.tsx
+│       │   │       ├── page.tsx
+│       │   │       └── product-reactions
+│       │   │           └── page.tsx
+│       │   ├── components
+│       │   │   ├── auth
+│       │   │   │   ├── LoginForm.tsx
+│       │   │   │   ├── ProtectedRoute.tsx
+│       │   │   │   └── RegisterForm.tsx
+│       │   │   ├── camera
+│       │   │   │   ├── FaceCapture.tsx
+│       │   │   │   ├── RealtimeScanCamera.tsx
+│       │   │   │   ├── ScanQualityOverlay.tsx
+│       │   │   │   └── UploadDropzone.tsx
+│       │   │   ├── charts
+│       │   │   │   ├── ProductEffectivenessChart.tsx
+│       │   │   │   ├── ProgressLineChart.tsx
+│       │   │   │   └── RoutineConsistencyChart.tsx
+│       │   │   ├── dermatologist
+│       │   │   │   ├── AppointmentSlotPicker.tsx
+│       │   │   │   ├── DoctorCard.tsx
+│       │   │   │   ├── DoctorFilters.tsx
+│       │   │   │   └── TeleconsultationRoom.tsx
+│       │   │   ├── layout
+│       │   │   │   ├── AppShell.tsx
+│       │   │   │   ├── MobileNav.tsx
+│       │   │   │   ├── Sidebar.tsx
+│       │   │   │   └── Topbar.tsx
+│       │   │   ├── products
+│       │   │   │   ├── IngredientRiskList.tsx
+│       │   │   │   ├── ProductCard.tsx
+│       │   │   │   ├── ProductCompareTable.tsx
+│       │   │   │   ├── ProductScoreBadge.tsx
+│       │   │   │   └── ReviewTrustPanel.tsx
+│       │   │   ├── routines
+│       │   │   │   ├── ConflictWarning.tsx
+│       │   │   │   ├── MorningRoutine.tsx
+│       │   │   │   ├── NightRoutine.tsx
+│       │   │   │   ├── RoutineCalendar.tsx
+│       │   │   │   └── RoutineStepCard.tsx
+│       │   │   ├── skin
+│       │   │   │   ├── AcneReportCard.tsx
+│       │   │   │   ├── BeforeAfterSlider.tsx
+│       │   │   │   ├── FaceHeatmapViewer.tsx
+│       │   │   │   ├── GlowScoreCard.tsx
+│       │   │   │   ├── PigmentationReportCard.tsx
+│       │   │   │   ├── SkinScoreCard.tsx
+│       │   │   │   └── TextureReportCard.tsx
+│       │   │   └── ui
+│       │   │       ├── button.tsx
+│       │   │       ├── card.tsx
+│       │   │       ├── chart.tsx
+│       │   │       ├── dialog.tsx
+│       │   │       ├── form.tsx
+│       │   │       ├── input.tsx
+│       │   │       ├── select.tsx
+│       │   │       ├── table.tsx
+│       │   │       ├── tabs.tsx
+│       │   │       └── toast.tsx
+│       │   ├── hooks
+│       │   │   ├── useAuth.ts
+│       │   │   ├── useDermatologists.ts
+│       │   │   ├── useInventory.ts
+│       │   │   ├── useNotifications.ts
+│       │   │   ├── useProducts.ts
+│       │   │   ├── useRealtimeScan.ts
+│       │   │   ├── useRoutine.ts
+│       │   │   └── useSkinScan.ts
+│       │   ├── lib
+│       │   │   ├── api
+│       │   │   │   ├── auth.ts
+│       │   │   │   ├── client.ts
+│       │   │   │   ├── dermatologists.ts
+│       │   │   │   ├── diet.ts
+│       │   │   │   ├── environment.ts
+│       │   │   │   ├── haircare.ts
+│       │   │   │   ├── healthRecords.ts
+│       │   │   │   ├── inventory.ts
+│       │   │   │   ├── payments.ts
+│       │   │   │   ├── products.ts
+│       │   │   │   ├── progress.ts
+│       │   │   │   ├── routines.ts
+│       │   │   │   ├── skinAnalysis.ts
+│       │   │   │   └── users.ts
+│       │   │   ├── auth
+│       │   │   │   ├── permissions.ts
+│       │   │   │   └── session.ts
+│       │   │   ├── camera
+│       │   │   │   ├── imageCompression.ts
+│       │   │   │   └── qualityChecks.ts
+│       │   │   ├── constants.ts
+│       │   │   ├── env.ts
+│       │   │   ├── utils.ts
+│       │   │   └── validators
+│       │   │       ├── bookingSchema.ts
+│       │   │       ├── productSchema.ts
+│       │   │       └── profileSchema.ts
+│       │   ├── store
+│       │   │   ├── authStore.ts
+│       │   │   ├── notificationStore.ts
+│       │   │   ├── profileStore.ts
+│       │   │   ├── routineStore.ts
+│       │   │   └── scanStore.ts
+│       │   ├── tests
+│       │   │   ├── auth.test.tsx
+│       │   │   ├── product-analyzer.test.tsx
+│       │   │   ├── routines.test.tsx
+│       │   │   ├── setup.ts
+│       │   │   └── skin-scan.test.tsx
+│       │   └── types
+│       │       ├── auth.ts
+│       │       ├── doctor.ts
+│       │       ├── healthRecord.ts
+│       │       ├── inventory.ts
+│       │       ├── payments.ts
+│       │       ├── product.ts
+│       │       ├── routine.ts
+│       │       ├── skin.ts
+│       │       └── user.ts
+│       ├── tailwind.config.ts
+│       └── tsconfig.json
+├── backend
+│   ├── README.md
+│   ├── __init__.py
+│   ├── alembic
+│   │   ├── env.py
+│   │   ├── script.py.mako
+│   │   └── versions
+│   ├── alembic.ini
+│   ├── app
+│   │   ├── __init__.py
+│   │   ├── api
+│   │   │   ├── __init__.py
+│   │   │   ├── deps.py
+│   │   │   ├── middleware
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── auth_middleware.py
+│   │   │   │   ├── cors_middleware.py
+│   │   │   │   ├── logging_middleware.py
+│   │   │   │   ├── rate_limit.py
+│   │   │   │   ├── request_id.py
+│   │   │   │   └── security_headers.py
+│   │   │   ├── router.py
+│   │   │   ├── routes
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── admin.py
+│   │   │   │   ├── ai_chat.py
+│   │   │   │   ├── allergies.py
+│   │   │   │   ├── analysis.py
+│   │   │   │   ├── auth.py
+│   │   │   │   ├── booking.py
+│   │   │   │   ├── community.py
+│   │   │   │   ├── dermatologist.py
+│   │   │   │   ├── diet.py
+│   │   │   │   ├── doctor_portal.py
+│   │   │   │   ├── environment.py
+│   │   │   │   ├── expert_review.py
+│   │   │   │   ├── face_scan.py
+│   │   │   │   ├── glowup.py
+│   │   │   │   ├── haircare.py
+│   │   │   │   ├── health.py
+│   │   │   │   ├── health_history.py
+│   │   │   │   ├── health_records.py
+│   │   │   │   ├── ingredient_analyzer.py
+│   │   │   │   ├── inventory.py
+│   │   │   │   ├── lifestyle.py
+│   │   │   │   ├── medications.py
+│   │   │   │   ├── model_status.py
+│   │   │   │   ├── notifications.py
+│   │   │   │   ├── payments.py
+│   │   │   │   ├── prediction.py
+│   │   │   │   ├── prescriptions.py
+│   │   │   │   ├── product_analyzer.py
+│   │   │   │   ├── product_recommendations.py
+│   │   │   │   ├── products.py
+│   │   │   │   ├── progress.py
+│   │   │   │   ├── realtime_scan.py
+│   │   │   │   ├── recommendation.py
+│   │   │   │   ├── remedies.py
+│   │   │   │   ├── review_monitor.py
+│   │   │   │   ├── routine.py
+│   │   │   │   ├── routine_reminders.py
+│   │   │   │   ├── scan_history.py
+│   │   │   │   ├── segmentation.py
+│   │   │   │   ├── skin_analysis.py
+│   │   │   │   ├── skin_journey.py
+│   │   │   │   ├── skin_profile.py
+│   │   │   │   ├── subscriptions.py
+│   │   │   │   ├── teleconsultation.py
+│   │   │   │   ├── upload.py
+│   │   │   │   ├── user_profile.py
+│   │   │   │   ├── users.py
+│   │   │   │   └── webhooks.py
+│   │   │   └── schemas
+│   │   │       ├── __init__.py
+│   │   │       ├── allergy_schema.py
+│   │   │       ├── analysis_schema.py
+│   │   │       ├── auth_schema.py
+│   │   │       ├── booking_schema.py
+│   │   │       ├── chat_schema.py
+│   │   │       ├── common.py
+│   │   │       ├── community_schema.py
+│   │   │       ├── diet_schema.py
+│   │   │       ├── doctor_schema.py
+│   │   │       ├── environment_schema.py
+│   │   │       ├── face_scan_schema.py
+│   │   │       ├── glowup_schema.py
+│   │   │       ├── haircare_schema.py
+│   │   │       ├── health_history_schema.py
+│   │   │       ├── health_record_schema.py
+│   │   │       ├── ingredient_schema.py
+│   │   │       ├── inventory_schema.py
+│   │   │       ├── medication_schema.py
+│   │   │       ├── notification_schema.py
+│   │   │       ├── payment_schema.py
+│   │   │       ├── prediction_schema.py
+│   │   │       ├── prescription_schema.py
+│   │   │       ├── product_schema.py
+│   │   │       ├── profile_schema.py
+│   │   │       ├── progress_schema.py
+│   │   │       ├── recommendation_schema.py
+│   │   │       ├── remedy_schema.py
+│   │   │       ├── reminder_schema.py
+│   │   │       ├── review_schema.py
+│   │   │       ├── routine_schema.py
+│   │   │       ├── segmentation_schema.py
+│   │   │       ├── skin_history_schema.py
+│   │   │       ├── skin_profile_schema.py
+│   │   │       ├── teleconsultation_schema.py
+│   │   │       ├── upload_schema.py
+│   │   │       └── user_schema.py
+│   │   ├── config
+│   │   │   ├── constants.py
+│   │   │   ├── gpu_config.py
+│   │   │   ├── logging.py
+│   │   │   └── settings.py
+│   │   ├── core
+│   │   │   ├── __init__.py
+│   │   │   ├── config.py
+│   │   │   ├── constants.py
+│   │   │   ├── error_handlers.py
+│   │   │   ├── events.py
+│   │   │   ├── exceptions.py
+│   │   │   ├── feature_flags.py
+│   │   │   ├── gpu_config.py
+│   │   │   ├── logging.py
+│   │   │   ├── pagination.py
+│   │   │   ├── permissions.py
+│   │   │   ├── response.py
+│   │   │   ├── security.py
+│   │   │   ├── settings.py
+│   │   │   └── task_queue.py
+│   │   ├── database
+│   │   │   ├── mongodb
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── collections.py
+│   │   │   │   ├── indexes.py
+│   │   │   │   ├── models
+│   │   │   │   │   ├── chat_memory_doc.py
+│   │   │   │   │   ├── environment_log_doc.py
+│   │   │   │   │   ├── health_record_doc.py
+│   │   │   │   │   ├── inventory_doc.py
+│   │   │   │   │   ├── product_doc.py
+│   │   │   │   │   ├── review_doc.py
+│   │   │   │   │   ├── routine_doc.py
+│   │   │   │   │   ├── scan_report_doc.py
+│   │   │   │   │   ├── skin_history_doc.py
+│   │   │   │   │   └── user_profile_doc.py
+│   │   │   │   ├── repositories
+│   │   │   │   │   ├── chat_repository.py
+│   │   │   │   │   ├── health_record_repository.py
+│   │   │   │   │   ├── inventory_repository.py
+│   │   │   │   │   ├── product_repository.py
+│   │   │   │   │   ├── progress_repository.py
+│   │   │   │   │   ├── review_repository.py
+│   │   │   │   │   ├── routine_repository.py
+│   │   │   │   │   ├── scan_report_repository.py
+│   │   │   │   │   ├── skin_history_repository.py
+│   │   │   │   │   └── user_profile_repository.py
+│   │   │   │   └── session.py
+│   │   │   ├── postgres
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── base.py
+│   │   │   │   ├── migrations
+│   │   │   │   │   ├── env.py
+│   │   │   │   │   ├── script.py.mako
+│   │   │   │   │   └── versions
+│   │   │   │   ├── models
+│   │   │   │   │   ├── admin_action.py
+│   │   │   │   │   ├── appointment.py
+│   │   │   │   │   ├── audit_log.py
+│   │   │   │   │   ├── clinic.py
+│   │   │   │   │   ├── coupon.py
+│   │   │   │   │   ├── doctor.py
+│   │   │   │   │   ├── doctor_availability.py
+│   │   │   │   │   ├── invoice.py
+│   │   │   │   │   ├── notification_log.py
+│   │   │   │   │   ├── payment.py
+│   │   │   │   │   ├── prescription.py
+│   │   │   │   │   ├── role.py
+│   │   │   │   │   ├── subscription.py
+│   │   │   │   │   ├── teleconsultation.py
+│   │   │   │   │   └── user.py
+│   │   │   │   ├── repositories
+│   │   │   │   │   ├── audit_repository.py
+│   │   │   │   │   ├── booking_repository.py
+│   │   │   │   │   ├── clinic_repository.py
+│   │   │   │   │   ├── doctor_repository.py
+│   │   │   │   │   ├── notification_repository.py
+│   │   │   │   │   ├── payment_repository.py
+│   │   │   │   │   ├── subscription_repository.py
+│   │   │   │   │   └── user_repository.py
+│   │   │   │   └── session.py
+│   │   │   ├── redis
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── cache_manager.py
+│   │   │   │   ├── locks.py
+│   │   │   │   ├── model_result_cache.py
+│   │   │   │   ├── rate_limit_store.py
+│   │   │   │   ├── reminder_queue.py
+│   │   │   │   ├── session_store.py
+│   │   │   │   └── websocket_presence.py
+│   │   │   └── vector_db
+│   │   │       ├── __init__.py
+│   │   │       ├── embeddings.py
+│   │   │       ├── index_manager.py
+│   │   │       ├── ingredient_vector_store.py
+│   │   │       ├── medical_safety_vector_store.py
+│   │   │       ├── product_vector_store.py
+│   │   │       ├── review_vector_store.py
+│   │   │       ├── similarity_search.py
+│   │   │       └── user_memory_vector_store.py
+│   │   ├── db
+│   │   │   ├── __init__.py
+│   │   │   ├── cloudinary_client.py
+│   │   │   ├── health_checks.py
+│   │   │   ├── mongodb.py
+│   │   │   ├── postgres.py
+│   │   │   ├── redis_client.py
+│   │   │   ├── s3_client.py
+│   │   │   ├── supabase_client.py
+│   │   │   └── vector_client.py
+│   │   ├── main.py
+│   │   ├── models
+│   │   │   ├── __init__.py
+│   │   │   ├── booking.py
+│   │   │   ├── diet.py
+│   │   │   ├── doctor.py
+│   │   │   ├── enums.py
+│   │   │   ├── environment.py
+│   │   │   ├── haircare.py
+│   │   │   ├── health_history.py
+│   │   │   ├── inventory.py
+│   │   │   ├── notification.py
+│   │   │   ├── product.py
+│   │   │   ├── routine.py
+│   │   │   ├── scan_report.py
+│   │   │   ├── skin_profile.py
+│   │   │   └── user.py
+│   │   ├── services
+│   │   │   ├── __init__.py
+│   │   │   ├── ai_engines
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── ai_chat_copilot.py
+│   │   │   │   ├── dermatologist_matching_ai.py
+│   │   │   │   ├── diet_ai.py
+│   │   │   │   ├── engine_registry.py
+│   │   │   │   ├── environment_ai.py
+│   │   │   │   ├── glowup_ai.py
+│   │   │   │   ├── haircare_ai.py
+│   │   │   │   ├── health_history_ai.py
+│   │   │   │   ├── inventory_ai.py
+│   │   │   │   ├── orchestration_engine.py
+│   │   │   │   ├── product_intelligence_ai.py
+│   │   │   │   ├── review_trust_ai.py
+│   │   │   │   ├── routine_ai.py
+│   │   │   │   ├── safety_guardrails.py
+│   │   │   │   └── skin_analysis_ai.py
+│   │   │   ├── auth
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── auth_service.py
+│   │   │   │   ├── consent_service.py
+│   │   │   │   ├── device_session_service.py
+│   │   │   │   ├── jwt_service.py
+│   │   │   │   ├── oauth_service.py
+│   │   │   │   ├── otp_service.py
+│   │   │   │   └── password_service.py
+│   │   │   ├── community
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── before_after_story_service.py
+│   │   │   │   ├── comment_service.py
+│   │   │   │   ├── expert_answer_service.py
+│   │   │   │   ├── misinformation_detector.py
+│   │   │   │   ├── moderation_service.py
+│   │   │   │   ├── post_service.py
+│   │   │   │   ├── report_abuse_service.py
+│   │   │   │   └── routine_share_service.py
+│   │   │   ├── dermatologists
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── appointment_booking_service.py
+│   │   │   │   ├── cancellation_service.py
+│   │   │   │   ├── clinic_distance_service.py
+│   │   │   │   ├── consultation_price_filter.py
+│   │   │   │   ├── doctor_availability_service.py
+│   │   │   │   ├── doctor_case_summary.py
+│   │   │   │   ├── doctor_discovery.py
+│   │   │   │   ├── doctor_matching_service.py
+│   │   │   │   ├── doctor_ranking_engine.py
+│   │   │   │   ├── doctor_review_service.py
+│   │   │   │   ├── emergency_priority_classifier.py
+│   │   │   │   ├── language_matcher.py
+│   │   │   │   ├── prescription_service.py
+│   │   │   │   └── specialty_matcher.py
+│   │   │   ├── detection
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── acne
+│   │   │   │   │   ├── __init__.py
+│   │   │   │   │   ├── acne_classifier.py
+│   │   │   │   │   ├── acne_detector.py
+│   │   │   │   │   ├── acne_explainer.py
+│   │   │   │   │   ├── acne_heatmap.py
+│   │   │   │   │   ├── acne_pipeline.py
+│   │   │   │   │   ├── acne_progression.py
+│   │   │   │   │   ├── acne_region_mapper.py
+│   │   │   │   │   └── acne_severity.py
+│   │   │   │   ├── aging
+│   │   │   │   │   ├── __init__.py
+│   │   │   │   │   ├── aging_pipeline.py
+│   │   │   │   │   ├── dark_circle_detector.py
+│   │   │   │   │   ├── elasticity_estimator.py
+│   │   │   │   │   ├── fine_line_analysis.py
+│   │   │   │   │   ├── skin_age_proxy.py
+│   │   │   │   │   ├── under_eye_analysis.py
+│   │   │   │   │   └── wrinkle_detector.py
+│   │   │   │   ├── beard
+│   │   │   │   │   ├── __init__.py
+│   │   │   │   │   ├── beard_area_irritation.py
+│   │   │   │   │   ├── ingrown_hair_detector.py
+│   │   │   │   │   └── shaving_rash_detector.py
+│   │   │   │   ├── ensemble
+│   │   │   │   │   ├── __init__.py
+│   │   │   │   │   ├── confidence_calibrator.py
+│   │   │   │   │   ├── ensemble_engine.py
+│   │   │   │   │   ├── multi_model_router.py
+│   │   │   │   │   ├── safety_filter.py
+│   │   │   │   │   └── uncertainty_estimator.py
+│   │   │   │   ├── face_analyzer
+│   │   │   │   │   ├── __init__.py
+│   │   │   │   │   ├── ai_review_ready_report.py
+│   │   │   │   │   ├── dermatologist_escalation.py
+│   │   │   │   │   ├── face_analysis_pipeline.py
+│   │   │   │   │   ├── face_symmetry_analyzer.py
+│   │   │   │   │   ├── skin_condition_summary.py
+│   │   │   │   │   └── visual_indicator_merger.py
+│   │   │   │   ├── haircare
+│   │   │   │   │   ├── __init__.py
+│   │   │   │   │   ├── dandruff_detector.py
+│   │   │   │   │   ├── dry_scalp_detector.py
+│   │   │   │   │   ├── frizz_estimator.py
+│   │   │   │   │   ├── hair_thinning_estimator.py
+│   │   │   │   │   ├── haircare_pipeline.py
+│   │   │   │   │   ├── hairline_analysis.py
+│   │   │   │   │   ├── oily_scalp_detector.py
+│   │   │   │   │   ├── product_buildup_detector.py
+│   │   │   │   │   ├── scalp_detector.py
+│   │   │   │   │   ├── scalp_redness_detector.py
+│   │   │   │   │   └── split_end_visual_checker.py
+│   │   │   │   ├── lips
+│   │   │   │   │   ├── __init__.py
+│   │   │   │   │   ├── lip_care_recommender.py
+│   │   │   │   │   ├── lip_dryness_detector.py
+│   │   │   │   │   └── lip_pigmentation_detector.py
+│   │   │   │   ├── pigmentation
+│   │   │   │   │   ├── __init__.py
+│   │   │   │   │   ├── dark_spot_detector.py
+│   │   │   │   │   ├── melasma_detector.py
+│   │   │   │   │   ├── pigmentation_detector.py
+│   │   │   │   │   ├── pigmentation_explainer.py
+│   │   │   │   │   ├── pigmentation_pipeline.py
+│   │   │   │   │   ├── pih_detector.py
+│   │   │   │   │   ├── tanning_detector.py
+│   │   │   │   │   └── uv_damage_analysis.py
+│   │   │   │   ├── redness
+│   │   │   │   │   ├── __init__.py
+│   │   │   │   │   ├── barrier_damage.py
+│   │   │   │   │   ├── inflammation_detector.py
+│   │   │   │   │   ├── irritation_detector.py
+│   │   │   │   │   ├── redness_map.py
+│   │   │   │   │   └── sensitivity_estimator.py
+│   │   │   │   └── texture
+│   │   │   │       ├── __init__.py
+│   │   │   │       ├── dryness_detection.py
+│   │   │   │       ├── glow_score.py
+│   │   │   │       ├── oiliness_detector.py
+│   │   │   │       ├── pore_analysis.py
+│   │   │   │       ├── roughness_analysis.py
+│   │   │   │       ├── skin_texture_score.py
+│   │   │   │       └── uneven_tone_detector.py
+│   │   │   ├── diet
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── acne_friendly_diet.py
+│   │   │   │   ├── budget_meal_recommender.py
+│   │   │   │   ├── diet_recommender.py
+│   │   │   │   ├── food_journal_analyzer.py
+│   │   │   │   ├── gut_skin_tracker.py
+│   │   │   │   ├── hair_growth_nutrition.py
+│   │   │   │   ├── hydration_planner.py
+│   │   │   │   ├── meal_plan_generator.py
+│   │   │   │   ├── pigmentation_support_foods.py
+│   │   │   │   ├── protein_tracker.py
+│   │   │   │   └── sugar_dairy_tracker.py
+│   │   │   ├── environment
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── hair_environment_advisor.py
+│   │   │   │   ├── humidity_service.py
+│   │   │   │   ├── location_context_service.py
+│   │   │   │   ├── outdoor_exposure_tracker.py
+│   │   │   │   ├── pollution_routine_advisor.py
+│   │   │   │   ├── pollution_service.py
+│   │   │   │   ├── sunscreen_reapply_advisor.py
+│   │   │   │   ├── travel_exposure_estimator.py
+│   │   │   │   ├── uv_index_service.py
+│   │   │   │   ├── weather_service.py
+│   │   │   │   └── weather_skin_advisor.py
+│   │   │   ├── ethnicity
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── adaptive_thresholds.py
+│   │   │   │   ├── fairness_bias_monitor.py
+│   │   │   │   ├── fitzpatrick_estimator.py
+│   │   │   │   ├── indian_skin_tone_rules.py
+│   │   │   │   ├── melanin_calibration.py
+│   │   │   │   └── skin_tone_classifier.py
+│   │   │   ├── explainability
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── ai_reasoning_generator.py
+│   │   │   │   ├── attention_visualizer.py
+│   │   │   │   ├── confidence_scores.py
+│   │   │   │   ├── dermatologist_summary_explainer.py
+│   │   │   │   ├── gradcam_engine.py
+│   │   │   │   ├── heatmap_explainer.py
+│   │   │   │   ├── product_score_explainer.py
+│   │   │   │   └── recommendation_explainer.py
+│   │   │   ├── face_acquisition
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── blur_detector.py
+│   │   │   │   ├── capture_guidance_generator.py
+│   │   │   │   ├── duplicate_scan_detector.py
+│   │   │   │   ├── face_detector.py
+│   │   │   │   ├── frame_quality.py
+│   │   │   │   ├── landmark_extractor.py
+│   │   │   │   ├── lighting_checker.py
+│   │   │   │   ├── occlusion_detector.py
+│   │   │   │   └── pose_estimator.py
+│   │   │   ├── face_detection_service.py
+│   │   │   ├── glowup
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── before_after_comparison.py
+│   │   │   │   ├── challenge_service.py
+│   │   │   │   ├── event_ready_plan.py
+│   │   │   │   ├── glowup_planner.py
+│   │   │   │   ├── glowup_progress_tracker.py
+│   │   │   │   ├── goal_classifier.py
+│   │   │   │   ├── ninety_day_plan.py
+│   │   │   │   ├── seven_day_plan.py
+│   │   │   │   ├── sixty_day_plan.py
+│   │   │   │   └── thirty_day_plan.py
+│   │   │   ├── inference
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── batch_inference.py
+│   │   │   │   ├── cpu_fallback.py
+│   │   │   │   ├── gpu_scheduler.py
+│   │   │   │   ├── inference_cache.py
+│   │   │   │   ├── inference_engine.py
+│   │   │   │   ├── model_loader.py
+│   │   │   │   ├── model_registry.py
+│   │   │   │   ├── model_status_service.py
+│   │   │   │   ├── model_warmup.py
+│   │   │   │   ├── onnx_runner.py
+│   │   │   │   ├── skin_analysis_pipeline.py
+│   │   │   │   └── tensorrt_runner.py
+│   │   │   ├── ingredients
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── acne_prone_safety.py
+│   │   │   │   ├── active_ingredient_rules.py
+│   │   │   │   ├── comedogenicity_checker.py
+│   │   │   │   ├── fragrance_alcohol_checker.py
+│   │   │   │   ├── hair_scalp_suitability.py
+│   │   │   │   ├── inci_normalizer.py
+│   │   │   │   ├── ingredient_conflicts.py
+│   │   │   │   ├── ingredient_engine.py
+│   │   │   │   ├── ingredient_explainer.py
+│   │   │   │   ├── ingredient_parser.py
+│   │   │   │   ├── irritant_checker.py
+│   │   │   │   ├── pregnancy_safety_checker.py
+│   │   │   │   ├── sensitive_skin_safety.py
+│   │   │   │   └── steroid_claim_checker.py
+│   │   │   ├── integrations
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── maps
+│   │   │   │   │   ├── distance_matrix_service.py
+│   │   │   │   │   ├── google_maps_client.py
+│   │   │   │   │   └── places_service.py
+│   │   │   │   ├── notifications
+│   │   │   │   │   ├── email_client.py
+│   │   │   │   │   ├── fcm_client.py
+│   │   │   │   │   ├── notification_router.py
+│   │   │   │   │   ├── sms_client.py
+│   │   │   │   │   └── whatsapp_client.py
+│   │   │   │   ├── payments
+│   │   │   │   │   ├── payment_gateway_router.py
+│   │   │   │   │   ├── razorpay_client.py
+│   │   │   │   │   ├── stripe_client.py
+│   │   │   │   │   └── webhook_verifier.py
+│   │   │   │   ├── pollution
+│   │   │   │   │   ├── aqicn_adapter.py
+│   │   │   │   │   ├── openaq_adapter.py
+│   │   │   │   │   └── pollution_api_client.py
+│   │   │   │   ├── storage
+│   │   │   │   │   ├── backblaze_b2_adapter.py
+│   │   │   │   │   ├── cloudinary_adapter.py
+│   │   │   │   │   ├── local_storage_adapter.py
+│   │   │   │   │   ├── s3_adapter.py
+│   │   │   │   │   └── supabase_storage_adapter.py
+│   │   │   │   ├── teleconsultation
+│   │   │   │   │   ├── agora_adapter.py
+│   │   │   │   │   ├── daily_adapter.py
+│   │   │   │   │   └── twilio_video_adapter.py
+│   │   │   │   ├── wearables
+│   │   │   │   │   ├── apple_health_adapter.py
+│   │   │   │   │   ├── google_fit_adapter.py
+│   │   │   │   │   ├── vibeinears_adapter.py
+│   │   │   │   │   └── wearable_mapper.py
+│   │   │   │   └── weather
+│   │   │   │       ├── open_meteo_adapter.py
+│   │   │   │       └── weather_api_client.py
+│   │   │   ├── inventory
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── expiry_tracker.py
+│   │   │   │   ├── inventory_alerts.py
+│   │   │   │   ├── inventory_service.py
+│   │   │   │   ├── product_effectiveness_linker.py
+│   │   │   │   ├── product_inventory.py
+│   │   │   │   ├── product_mix_safety.py
+│   │   │   │   ├── reorder_predictor.py
+│   │   │   │   ├── usage_estimator.py
+│   │   │   │   ├── waste_detector.py
+│   │   │   │   └── what_to_use_today.py
+│   │   │   ├── llm
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── context_builder.py
+│   │   │   │   ├── guardrails.py
+│   │   │   │   ├── hallucination_checker.py
+│   │   │   │   ├── llm_client.py
+│   │   │   │   ├── memory_retriever.py
+│   │   │   │   ├── prompt_registry.py
+│   │   │   │   ├── prompt_templates
+│   │   │   │   │   ├── diet_guidance.yaml
+│   │   │   │   │   ├── doctor_summary.yaml
+│   │   │   │   │   ├── product_recommendation.yaml
+│   │   │   │   │   ├── routine_generation.yaml
+│   │   │   │   │   ├── safety_escalation.yaml
+│   │   │   │   │   └── skin_history_analysis.yaml
+│   │   │   │   ├── rag_pipeline.py
+│   │   │   │   └── response_parser.py
+│   │   │   ├── notifications
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── delivery_status_tracker.py
+│   │   │   │   ├── email_notification_service.py
+│   │   │   │   ├── notification_preferences.py
+│   │   │   │   ├── notification_service.py
+│   │   │   │   ├── push_notification_service.py
+│   │   │   │   ├── reminder_scheduler.py
+│   │   │   │   ├── sms_notification_service.py
+│   │   │   │   ├── template_renderer.py
+│   │   │   │   └── whatsapp_notification_service.py
+│   │   │   ├── payments
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── checkout_service.py
+│   │   │   │   ├── coupon_service.py
+│   │   │   │   ├── invoice_service.py
+│   │   │   │   ├── payment_service.py
+│   │   │   │   ├── payment_webhook_handler.py
+│   │   │   │   ├── refund_service.py
+│   │   │   │   ├── subscription_service.py
+│   │   │   │   └── wallet_service.py
+│   │   │   ├── preprocessing
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── background_masker.py
+│   │   │   │   ├── color_consistency.py
+│   │   │   │   ├── compression_guard.py
+│   │   │   │   ├── face_cropper.py
+│   │   │   │   ├── illumination_correction.py
+│   │   │   │   ├── image_normalization.py
+│   │   │   │   ├── privacy_redaction.py
+│   │   │   │   ├── shadow_removal.py
+│   │   │   │   └── skin_tone_calibration.py
+│   │   │   ├── products
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── nearby_product_service.py
+│   │   │   │   ├── product_availability_service.py
+│   │   │   │   ├── product_catalog_service.py
+│   │   │   │   ├── product_claim_validator.py
+│   │   │   │   ├── product_comparison_service.py
+│   │   │   │   ├── product_ingestion_service.py
+│   │   │   │   ├── product_normalizer.py
+│   │   │   │   ├── product_price_service.py
+│   │   │   │   ├── product_score_engine.py
+│   │   │   │   ├── product_search_service.py
+│   │   │   │   ├── product_suitability_engine.py
+│   │   │   │   └── product_timeline_estimator.py
+│   │   │   ├── progress
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── acne_progress_tracker.py
+│   │   │   │   ├── glow_score_tracker.py
+│   │   │   │   ├── hairfall_log_tracker.py
+│   │   │   │   ├── oiliness_tracker.py
+│   │   │   │   ├── pigmentation_progress_tracker.py
+│   │   │   │   ├── product_effectiveness_tracker.py
+│   │   │   │   ├── progress_report_generator.py
+│   │   │   │   ├── progress_service.py
+│   │   │   │   ├── routine_consistency_tracker.py
+│   │   │   │   ├── scan_comparison.py
+│   │   │   │   ├── texture_tracker.py
+│   │   │   │   └── trend_forecasting.py
+│   │   │   ├── realtime
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── browser_stream_adapter.py
+│   │   │   │   ├── capture_guidance.py
+│   │   │   │   ├── frame_processor.py
+│   │   │   │   ├── mobile_stream_adapter.py
+│   │   │   │   ├── quality_gate.py
+│   │   │   │   ├── realtime_heatmap_stream.py
+│   │   │   │   ├── realtime_overlay_generator.py
+│   │   │   │   ├── scan_session_manager.py
+│   │   │   │   └── websocket_manager.py
+│   │   │   ├── recommendation
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── allergy_safe_recommender.py
+│   │   │   │   ├── budget_optimizer.py
+│   │   │   │   ├── climate_adjusted_recommender.py
+│   │   │   │   ├── dermatologist_approval_ranker.py
+│   │   │   │   ├── haircare_routine_generator.py
+│   │   │   │   ├── ingredient_conflicts.py
+│   │   │   │   ├── ingredient_engine.py
+│   │   │   │   ├── inventory_aware_recommender.py
+│   │   │   │   ├── irritation_predictor.py
+│   │   │   │   ├── personalized_skin_advisor.py
+│   │   │   │   ├── pollution_adjusted_recommender.py
+│   │   │   │   ├── product_reaction_aware_recommender.py
+│   │   │   │   ├── product_recommender.py
+│   │   │   │   ├── recommendation_explainer.py
+│   │   │   │   ├── skincare_routine_generator.py
+│   │   │   │   └── timeline_expectation_engine.py
+│   │   │   ├── reconstruction_3d
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── depth_estimation.py
+│   │   │   │   ├── face_mesh_builder.py
+│   │   │   │   ├── mesh_renderer.py
+│   │   │   │   ├── pytorch3d_pipeline.py
+│   │   │   │   ├── scar_depth_analysis.py
+│   │   │   │   ├── surface_topology.py
+│   │   │   │   └── wrinkle_depth_map.py
+│   │   │   ├── records
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── doctor_record_share.py
+│   │   │   │   ├── document_ocr_service.py
+│   │   │   │   ├── hair_report_service.py
+│   │   │   │   ├── health_records_service.py
+│   │   │   │   ├── invoice_record_service.py
+│   │   │   │   ├── lab_report_service.py
+│   │   │   │   ├── prescription_vault.py
+│   │   │   │   ├── record_summarizer.py
+│   │   │   │   ├── secure_record_access.py
+│   │   │   │   ├── skin_report_service.py
+│   │   │   │   └── treatment_timeline_service.py
+│   │   │   ├── remedies
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── aloe_vera_guidance.py
+│   │   │   │   ├── coconut_oil_warning.py
+│   │   │   │   ├── fairness_cream_abuse_warning.py
+│   │   │   │   ├── harmful_remedy_checker.py
+│   │   │   │   ├── lemon_baking_soda_warning.py
+│   │   │   │   ├── oatmeal_mask_guidance.py
+│   │   │   │   ├── patch_test_guide.py
+│   │   │   │   ├── safe_remedy_service.py
+│   │   │   │   └── steroid_cream_warning.py
+│   │   │   ├── reviews
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── before_after_review_analyzer.py
+│   │   │   │   ├── dermatologist_feedback_analyzer.py
+│   │   │   │   ├── fake_review_detector.py
+│   │   │   │   ├── review_ingestion_service.py
+│   │   │   │   ├── review_monitor.py
+│   │   │   │   ├── review_sentiment_analyzer.py
+│   │   │   │   ├── review_summarizer.py
+│   │   │   │   ├── review_trust_scorer.py
+│   │   │   │   ├── side_effect_miner.py
+│   │   │   │   ├── skin_type_review_clusterer.py
+│   │   │   │   └── verified_buyer_weighting.py
+│   │   │   ├── routines
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── adherence_tracker.py
+│   │   │   │   ├── haircare_schedule_service.py
+│   │   │   │   ├── medicine_reminder_service.py
+│   │   │   │   ├── morning_routine_service.py
+│   │   │   │   ├── night_routine_service.py
+│   │   │   │   ├── routine_builder.py
+│   │   │   │   ├── routine_conflict_checker.py
+│   │   │   │   ├── routine_notification_planner.py
+│   │   │   │   ├── routine_service.py
+│   │   │   │   ├── routine_tracker.py
+│   │   │   │   ├── sunscreen_reapply_service.py
+│   │   │   │   └── weekly_routine_service.py
+│   │   │   ├── safety
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── allergic_reaction_escalation.py
+│   │   │   │   ├── burn_rash_escalation.py
+│   │   │   │   ├── diagnosis_language_filter.py
+│   │   │   │   ├── doctor_review_gate.py
+│   │   │   │   ├── emergency_escalation.py
+│   │   │   │   ├── medical_disclaimer.py
+│   │   │   │   ├── risk_detection.py
+│   │   │   │   ├── severe_acne_escalation.py
+│   │   │   │   ├── steroid_misuse_warning.py
+│   │   │   │   ├── suspicious_mole_warning.py
+│   │   │   │   └── unsafe_claim_filter.py
+│   │   │   ├── segmentation
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── deeplabv3_model.py
+│   │   │   │   ├── facial_region_mapper.py
+│   │   │   │   ├── mask_quality_checker.py
+│   │   │   │   ├── region_masks.py
+│   │   │   │   ├── sam2_engine.py
+│   │   │   │   ├── segmentation_postprocess.py
+│   │   │   │   ├── skin_segmentation.py
+│   │   │   │   └── unet_model.py
+│   │   │   ├── skin_history
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── active_overuse_detector.py
+│   │   │   │   ├── conflict_detector.py
+│   │   │   │   ├── dermatologist_need_classifier.py
+│   │   │   │   ├── home_remedy_tracker.py
+│   │   │   │   ├── prescription_timeline.py
+│   │   │   │   ├── product_reaction_memory.py
+│   │   │   │   ├── progress_summary.py
+│   │   │   │   ├── routine_timeline_analyzer.py
+│   │   │   │   └── skin_history_analyzer.py
+│   │   │   ├── storage
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── document_storage_service.py
+│   │   │   │   ├── file_validation.py
+│   │   │   │   ├── image_metadata_service.py
+│   │   │   │   ├── image_storage_service.py
+│   │   │   │   ├── report_storage_service.py
+│   │   │   │   ├── retention_policy_service.py
+│   │   │   │   ├── signed_url_service.py
+│   │   │   │   ├── storage_cleanup_service.py
+│   │   │   │   └── storage_service.py
+│   │   │   ├── teleconsultation
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── chat_session_service.py
+│   │   │   │   ├── consultation_notes_service.py
+│   │   │   │   ├── consultation_recording_policy.py
+│   │   │   │   ├── followup_scheduler.py
+│   │   │   │   ├── video_session_service.py
+│   │   │   │   └── webrtc_token_service.py
+│   │   │   ├── temporal
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── before_after_comparator.py
+│   │   │   │   ├── breakout_predictor.py
+│   │   │   │   ├── product_reaction_timeline.py
+│   │   │   │   ├── progression_analysis.py
+│   │   │   │   ├── routine_adherence_timeline.py
+│   │   │   │   ├── skin_history_tracker.py
+│   │   │   │   ├── skin_twin_embeddings.py
+│   │   │   │   └── trend_forecasting.py
+│   │   │   ├── users
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── allergy_service.py
+│   │   │   │   ├── budget_preference_service.py
+│   │   │   │   ├── health_history_service.py
+│   │   │   │   ├── lifestyle_service.py
+│   │   │   │   ├── medication_service.py
+│   │   │   │   ├── privacy_service.py
+│   │   │   │   ├── profile_service.py
+│   │   │   │   ├── skin_profile_service.py
+│   │   │   │   ├── user_delete_service.py
+│   │   │   │   └── user_service.py
+│   │   │   └── utils
+│   │   │       ├── __init__.py
+│   │   │       ├── cv_utils.py
+│   │   │       ├── datetime_utils.py
+│   │   │       ├── encryption.py
+│   │   │       ├── file_manager.py
+│   │   │       ├── id_generator.py
+│   │   │       ├── image_utils.py
+│   │   │       ├── json_safe.py
+│   │   │       ├── location_utils.py
+│   │   │       ├── logger.py
+│   │   │       ├── metrics.py
+│   │   │       ├── validation.py
+│   │   │       └── visualization.py
+│   │   ├── tests
+│   │   │   ├── __init__.py
+│   │   │   ├── conftest.py
+│   │   │   ├── test_3d_pipeline.py
+│   │   │   ├── test_api.py
+│   │   │   ├── test_auth.py
+│   │   │   ├── test_db.py
+│   │   │   ├── test_dermatologist_booking.py
+│   │   │   ├── test_detection.py
+│   │   │   ├── test_diet.py
+│   │   │   ├── test_environment.py
+│   │   │   ├── test_glowup.py
+│   │   │   ├── test_haircare.py
+│   │   │   ├── test_health.py
+│   │   │   ├── test_health_records.py
+│   │   │   ├── test_inference.py
+│   │   │   ├── test_inventory.py
+│   │   │   ├── test_notifications.py
+│   │   │   ├── test_payments.py
+│   │   │   ├── test_phase3.py
+│   │   │   ├── test_pipeline.py
+│   │   │   ├── test_product_analyzer.py
+│   │   │   ├── test_realtime_scan.py
+│   │   │   ├── test_recommendation.py
+│   │   │   ├── test_review_monitor.py
+│   │   │   ├── test_routines.py
+│   │   │   ├── test_safety.py
+│   │   │   ├── test_segmentation.py
+│   │   │   ├── test_skin_history.py
+│   │   │   ├── test_upload.py
+│   │   │   └── test_user_profile.py
+│   │   └── workers
+│   │       ├── __init__.py
+│   │       ├── async_tasks.py
+│   │       ├── celery_app.py
+│   │       ├── celery_worker.py
+│   │       ├── cleanup_worker.py
+│   │       ├── embedding_worker.py
+│   │       ├── gpu_worker.py
+│   │       ├── ingestion_worker.py
+│   │       ├── model_training_worker.py
+│   │       ├── notification_worker.py
+│   │       ├── reminder_worker.py
+│   │       ├── report_generation_worker.py
+│   │       └── review_analysis_worker.py
+│   ├── pyproject.toml
+│   ├── requirements-dev.txt
+│   ├── requirements.txt
+│   └── scripts
+│       ├── backfill_embeddings.py
+│       ├── benchmark_gpu.py
+│       ├── create_indexes.py
+│       ├── create_vector_indexes.py
+│       ├── download_models.py
+│       ├── export_onnx.py
+│       ├── ingest_products.py
+│       ├── ingest_reviews.py
+│       ├── migrate_postgres.py
+│       ├── optimize_tensorrt.py
+│       ├── seed_dev_data.py
+│       ├── smoke_test_api.py
+│       └── validate_storage.py
+├── configs
+│   ├── ai
+│   │   ├── inference.yaml
+│   │   ├── model_registry.yaml
+│   │   ├── recommendation_rules.yaml
+│   │   ├── safety_rules.yaml
+│   │   └── skin_thresholds.yaml
+│   ├── app
+│   │   ├── development.yaml
+│   │   ├── production.yaml
+│   │   └── staging.yaml
+│   ├── notifications
+│   │   ├── channels.yaml
+│   │   ├── reminder_rules.yaml
+│   │   └── templates.yaml
+│   └── products
+│       ├── comedogenicity_rules.yaml
+│       ├── conflict_rules.yaml
+│       ├── ingredient_rules.yaml
+│       └── product_categories.yaml
+├── create_full_structure_safe.sh
+├── data
+│   ├── backups
+│   ├── exports
+│   ├── reports
+│   └── seed
+│       ├── ingredient_conflicts.json
+│       ├── ingredient_dictionary.json
+│       ├── product_categories.json
+│       ├── routine_templates.json
+│       ├── safety_rules.json
+│       ├── sample_doctors.json
+│       ├── sample_products.json
+│       └── skin_type_rules.json
+├── docker-compose.dev.yml
+├── docker-compose.prod.yml
+├── docker-compose.yml
+├── docs
+│   ├── ai
+│   │   ├── annotation_guidelines.md
+│   │   ├── dataset_guidelines.md
+│   │   ├── evaluation_metrics.md
+│   │   ├── medical_disclaimer.md
+│   │   ├── model_cards
+│   │   │   ├── acne_detector.md
+│   │   │   ├── haircare_detector.md
+│   │   │   ├── pigmentation_detector.md
+│   │   │   └── recommendation_engine.md
+│   │   └── safety_policy.md
+│   ├── ai_models
+│   ├── api
+│   │   ├── auth.md
+│   │   ├── dermatologist_booking.md
+│   │   ├── openapi.yaml
+│   │   ├── payments.md
+│   │   ├── products.md
+│   │   ├── routines.md
+│   │   ├── skin_analysis.md
+│   │   ├── users.md
+│   │   └── webhooks.md
+│   ├── architecture
+│   │   ├── ai_architecture.md
+│   │   ├── backend_architecture.md
+│   │   ├── data_architecture.md
+│   │   ├── deployment_architecture.md
+│   │   ├── frontend_architecture.md
+│   │   ├── mobile_architecture.md
+│   │   ├── security_architecture.md
+│   │   └── system_overview.md
+│   ├── compliance
+│   │   ├── consent_flow.md
+│   │   ├── data_retention.md
+│   │   ├── doctor_review_policy.md
+│   │   ├── privacy_policy_draft.md
+│   │   └── terms_draft.md
+│   ├── datasets
+│   ├── deployment
+│   └── product
+│       ├── feature_map.md
+│       ├── monetization.md
+│       ├── mvp_scope.md
+│       ├── phase_1.md
+│       ├── phase_2.md
+│       └── phase_3.md
+├── frontend
+│   ├── app
+│   │   ├── analysis
+│   │   ├── dashboard
+│   │   ├── history
+│   │   ├── recommendations
+│   │   └── upload
+│   ├── components
+│   │   ├── 3d-viewer
+│   │   ├── charts
+│   │   ├── heatmaps
+│   │   ├── progress
+│   │   └── ui
+│   ├── lib
+│   │   ├── api.ts
+│   │   ├── utils.ts
+│   │   └── websocket.ts
+│   ├── public
+│   └── styles
+├── infra
+│   ├── docker
+│   │   ├── api.Dockerfile
+│   │   ├── backend.Dockerfile
+│   │   ├── gpu.Dockerfile
+│   │   ├── inference.Dockerfile
+│   │   ├── nginx.Dockerfile
+│   │   ├── training.Dockerfile
+│   │   ├── web.Dockerfile
+│   │   └── worker.Dockerfile
+│   ├── k8s
+│   │   ├── backend-deployment.yaml
+│   │   ├── configmap.yaml
+│   │   ├── hpa.yaml
+│   │   ├── ingress.yaml
+│   │   ├── namespace.yaml
+│   │   ├── redis-deployment.yaml
+│   │   ├── secrets.example.yaml
+│   │   ├── web-deployment.yaml
+│   │   └── worker-deployment.yaml
+│   ├── kubernetes
+│   │   ├── api-deployment.yaml
+│   │   ├── inference-deployment.yaml
+│   │   ├── ingress.yaml
+│   │   ├── postgres.yaml
+│   │   └── redis.yaml
+│   ├── logging
+│   │   ├── loki-config.yml
+│   │   └── promtail-config.yml
+│   ├── monitoring
+│   │   ├── alertmanager.yml
+│   │   ├── grafana
+│   │   │   └── dashboards
+│   │   │       ├── ai_inference_dashboard.json
+│   │   │       ├── api_dashboard.json
+│   │   │       └── worker_dashboard.json
+│   │   └── prometheus.yml
+│   ├── nginx
+│   │   ├── nginx.conf
+│   │   └── sites-enabled
+│   │       └── app.conf
+│   └── terraform
+│       ├── cloudfront.tf
+│       ├── ecs.tf
+│       ├── main.tf
+│       ├── outputs.tf
+│       ├── rds.tf
+│       ├── redis.tf
+│       ├── s3.tf
+│       └── variables.tf
+├── mobile
+│   ├── flutter
+│   │   └── lib
+│   └── ondevice_ai
+│       ├── coreml
+│       ├── onnx_mobile
+│       └── tflite
+├── models
+│   ├── checkpoints
+│   ├── exported
+│   ├── onnx
+│   ├── pretrained
+│   └── tensorrt
+├── package.json
+├── packages
+│   ├── config
+│   │   ├── eslint
+│   │   ├── tailwind
+│   │   └── typescript
+│   ├── shared-types
+│   │   ├── package.json
+│   │   ├── src
+│   │   │   ├── auth.ts
+│   │   │   ├── booking.ts
+│   │   │   ├── doctor.ts
+│   │   │   ├── index.ts
+│   │   │   ├── payments.ts
+│   │   │   ├── product.ts
+│   │   │   ├── routine.ts
+│   │   │   ├── skin.ts
+│   │   │   └── user.ts
+│   │   └── tsconfig.json
+│   └── ui
+│       ├── package.json
+│       ├── src
+│       │   ├── components
+│       │   ├── index.ts
+│       │   └── theme
+│       └── tsconfig.json
+├── pnpm-workspace.yaml
+├── project_structure.txt
+├── pyproject.toml
+├── pytest.ini
+├── requirements-dev.txt
+├── requirements.txt
+├── requirements_cpu.txt
+├── requirements_py313.txt
+├── requirements_py313_dev.txt
+├── research
+│   ├── benchmarks
+│   ├── experiments
+│   ├── papers
+│   └── prototypes
+├── scripts
+│   ├── build_docker.sh
+│   ├── deploy_prod.sh
+│   ├── deploy_staging.sh
+│   ├── dev.sh
+│   ├── format_all.sh
+│   ├── lint_all.sh
+│   ├── run_workers.sh
+│   ├── start_backend.sh
+│   ├── start_mobile.sh
+│   ├── start_web.sh
+│   └── test_all.sh
+├── structure.txt
+├── structure_cleaned.txt
+├── structure_updated.txt
+├── test_face.jpeg
+├── tests
+│   ├── e2e
+│   │   ├── booking_flow.spec.ts
+│   │   ├── product_analyzer_flow.spec.ts
+│   │   ├── routine_flow.spec.ts
+│   │   └── user_skin_scan_flow.spec.ts
+│   ├── integration
+│   │   ├── test_auth_flow.py
+│   │   ├── test_booking_flow.py
+│   │   ├── test_notification_flow.py
+│   │   ├── test_payment_flow.py
+│   │   ├── test_product_recommendation_flow.py
+│   │   └── test_scan_flow.py
+│   ├── load
+│   │   ├── locustfile.py
+│   │   ├── scan_upload_load.py
+│   │   └── websocket_load.py
+│   └── security
+│       ├── test_auth_security.py
+│       ├── test_file_upload_security.py
+│       └── test_rate_limits.py
+├── tools
+│   ├── check_env.py
+│   ├── doctor_seed_generator.py
+│   ├── generate_structure.py
+│   ├── image_dataset_audit.py
+│   ├── product_scrub_validator.py
+│   ├── validate_openapi.py
+│   └── vector_index_builder.py
+├── training
+│   ├── configs
+│   │   ├── __init__.py
+│   │   ├── acne_detection.yaml
+│   │   ├── segmentation.yaml
+│   │   ├── temporal_prediction.yaml
+│   │   └── wrinkle_detection.yaml
+│   ├── datasets
+│   │   ├── annotations
+│   │   ├── augmentations
+│   │   │   ├── __init__.py
+│   │   │   └── skin_augmentations.py
+│   │   ├── loaders
+│   │   │   ├── __init__.py
+│   │   │   ├── acne_dataset.py
+│   │   │   ├── pigmentation_dataset.py
+│   │   │   └── segmentation_dataset.py
+│   │   └── preprocessing
+│   ├── evaluation
+│   │   ├── __init__.py
+│   │   ├── benchmark.py
+│   │   ├── metrics.py
+│   │   └── validation.py
+│   ├── experiments
+│   │   ├── logs
+│   │   └── notebooks
+│   ├── models
+│   │   ├── ensemble
+│   │   ├── segmentation
+│   │   ├── temporal
+│   │   ├── transformers
+│   │   └── yolo
+│   └── trainers
+│       ├── __init__.py
+│       ├── acne_trainer.py
+│       ├── pigmentation_trainer.py
+│       ├── segmentation_trainer.py
+│       ├── temporal_trainer.py
+│       └── wrinkle_trainer.py
+├── tsconfig.base.json
+└── turbo.json
+
+358 directories, 1415 files
