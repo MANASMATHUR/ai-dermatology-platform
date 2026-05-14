@@ -204,3 +204,28 @@ docker-compose.local.yml
 # ----------------------------
 .kiro/
 kiro/
+
+# Local generated structure/debug files
+structure.txt
+structure_cleaned.txt
+structure_updated.txt
+project_structure.txt
+tree.txt
+create_full_structure_safe.sh
+
+# Private/test images
+test_face.jpeg
+test_face.jpg
+test_face.png
+test_*.jpeg
+test_*.jpg
+test_*.png
+*.heic
+*.heif
+
+# Runtime/private uploads
+uploads/
+media/
+backend/storage/uploads/*
+backend/storage/processed/*
+!backend/storage/**/.gitkeep
