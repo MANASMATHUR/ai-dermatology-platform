@@ -1255,8 +1255,6 @@ class PIHDetector:
 
         for label_id in range(1, num_labels):
             area = int(stats[label_id, cv2.CC_STAT_AREA])
-            x = int(stats[label_id, cv2.CC_STAT_LEFT])
-            y = int(stats[label_id, cv2.CC_STAT_TOP])
             width = int(stats[label_id, cv2.CC_STAT_WIDTH])
             height = int(stats[label_id, cv2.CC_STAT_HEIGHT])
 

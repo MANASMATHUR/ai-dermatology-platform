@@ -30,7 +30,6 @@ from __future__ import annotations
 
 import logging
 import time
-import traceback
 from dataclasses import dataclass, asdict
 from enum import Enum
 from typing import Any, Dict, List, Mapping, Optional, Protocol, Tuple, Union

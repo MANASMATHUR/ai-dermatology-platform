@@ -1,7 +1,6 @@
 """image_storage_service.py — Supabase image and overlay upload/retrieval service."""
 from __future__ import annotations
 import logging
-import time
 import uuid
 from typing import Any
 

@@ -6,10 +6,15 @@ batch_size: 8
 device: auto
 
 dataset:
+  root: datasets/extracted/wrinkles
   sources:
     - datasets/extracted/wrinkles/ffhq-wrinkle-dataset
     - datasets/extracted/wrinkles/weak_wrinkle_masks
-  processed_path: datasets/processed/wrinkles
+  format: weak_mask_segmentation
+  required_files:
+    - weak_wrinkle_masks
+    - ffhq-wrinkle-dataset/test_file_lists.txt
+  readiness: needs_pairing_validation_before_training
 
 outputs:
   checkpoint_dir: backend/storage/models/wrinkles

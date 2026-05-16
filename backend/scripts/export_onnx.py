@@ -57,13 +57,13 @@ def export_pytorch_to_onnx(
 
 def export_yolo_to_onnx(model_path: str, output_dir: str, opset: int = 17) -> str:
     """Export a YOLO model to ONNX using Ultralytics."""
+    if not Path(model_path).exists():
+        raise FileNotFoundError(f"YOLO model not found: {model_path}")
+
     try:
         from ultralytics import YOLO
     except ImportError as exc:
         raise ImportError("ultralytics is required. pip install ultralytics") from exc
-
-    if not Path(model_path).exists():
-        raise FileNotFoundError(f"YOLO model not found: {model_path}")
 
     model = YOLO(model_path)
     exported = model.export(format="onnx", opset=opset)

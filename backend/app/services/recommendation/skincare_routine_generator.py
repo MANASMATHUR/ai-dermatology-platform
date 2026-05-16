@@ -98,13 +98,20 @@ def generate_routine(analysis: dict[str, Any]) -> dict[str, Any]:
 
     # Determine active concerns
     concerns: list[str] = []
-    if _concern_active(acne, "acne"):        concerns.append("acne")
-    if _concern_active(pig, "pigmentation"): concerns.append("pigmentation")
-    if _concern_active(red, "redness"):      concerns.append("redness")
-    if _concern_active(aging, "aging"):      concerns.append("aging")
-    if _concern_active(dryness, "dryness"):  concerns.append("dryness")
-    if _concern_active(oiliness, "oiliness"):concerns.append("oiliness")
-    if _concern_active(tex, "texture"):      concerns.append("texture")
+    if _concern_active(acne, "acne"):
+        concerns.append("acne")
+    if _concern_active(pig, "pigmentation"):
+        concerns.append("pigmentation")
+    if _concern_active(red, "redness"):
+        concerns.append("redness")
+    if _concern_active(aging, "aging"):
+        concerns.append("aging")
+    if _concern_active(dryness, "dryness"):
+        concerns.append("dryness")
+    if _concern_active(oiliness, "oiliness"):
+        concerns.append("oiliness")
+    if _concern_active(tex, "texture"):
+        concerns.append("texture")
 
     # Select ingredients that target active concerns
     selected: set[str] = set()

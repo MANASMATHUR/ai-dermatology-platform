@@ -1,0 +1,17 @@
+seed: 42
+dataset:
+  root: datasets/metadata
+  format: ranking_csv
+  required_files: [metadata.csv]
+split:
+  validation_ratio: 0.2
+augmentations: {}
+class_imbalance:
+  strategy: query_group_weighting
+metrics: [ndcg, map, pairwise_loss]
+checkpoint:
+  output_dir: models/checkpoints/routine_ranker
+model_versioning:
+  registry_task: routine_ranker
+onnx_export:
+  enabled: false

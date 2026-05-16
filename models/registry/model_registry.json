@@ -1,4 +1,33 @@
 {
+  "face_detection": {
+    "task": "face_detection",
+    "preferred_runtime": "mediapipe",
+    "framework": "mediapipe_face_detection",
+    "required": true
+  },
+  "face_landmarks": {
+    "task": "face_landmarks",
+    "preferred_runtime": "mediapipe",
+    "framework": "mediapipe_face_mesh",
+    "required": true
+  },
+  "face_parsing": {
+    "task": "semantic_segmentation",
+    "preferred_runtime": "onnx",
+    "framework": "bisenet",
+    "weights_path": "models/weights/segmentation/bisenet_face_parser.pth",
+    "onnx_path": "models/onnx/bisenet_face_parser.onnx",
+    "classes": [
+      "background",
+      "skin",
+      "hair",
+      "lips",
+      "eyes",
+      "eyebrows",
+      "teeth"
+    ],
+    "required": false
+  },
   "acne_detection": {
     "task": "object_detection",
     "preferred_runtime": "pytorch",
@@ -14,6 +43,30 @@
       "nodule",
       "cystic",
       "dark_spot"
+    ],
+    "required": false
+  },
+  "spot_detection": {
+    "task": "object_detection",
+    "preferred_runtime": "pytorch",
+    "framework": "yolov8n",
+    "weights_path": "models/weights/pigmentation/yolo_spot_detector.pt",
+    "onnx_path": "models/onnx/spot_detector.onnx",
+    "tensorrt_path": "models/tensorrt/spot_detector.engine",
+    "classes": [
+      "pih_like_mark",
+      "dark_spot"
+    ],
+    "required": false
+  },
+  "pigmentation_segmentation": {
+    "task": "segmentation",
+    "preferred_runtime": "onnx",
+    "framework": "unet",
+    "weights_path": "models/weights/pigmentation/unet_pigmentation.pt",
+    "onnx_path": "models/onnx/pigmentation_unet.onnx",
+    "classes": [
+      "pigmentation"
     ],
     "required": false
   },
@@ -35,11 +88,24 @@
   "skin_segmentation": {
     "task": "segmentation",
     "preferred_runtime": "onnx",
-    "framework": "unet_or_deeplabv3_or_sam",
+    "framework": "unet",
     "weights_path": "models/weights/skin_segmentation/unet_skin.pt",
     "onnx_path": "models/onnx/skin_segmenter.onnx",
     "tensorrt_path": "models/tensorrt/skin_segmenter.engine",
-    "classes": ["skin"],
+    "classes": [
+      "skin"
+    ],
+    "required": false
+  },
+  "acne_refinement": {
+    "task": "segmentation",
+    "preferred_runtime": "onnx",
+    "framework": "unet",
+    "weights_path": "models/weights/acne/unet_acne_refinement.pt",
+    "onnx_path": "models/onnx/acne_refinement_unet.onnx",
+    "classes": [
+      "acne_mask"
+    ],
     "required": false
   },
   "aging_analysis": {
@@ -57,6 +123,34 @@
     "framework": "opencv_with_future_model",
     "weights_path": "models/weights/skin_tone/skin_tone_model.pt",
     "onnx_path": "models/onnx/skin_tone_estimator.onnx",
+    "required": false
+  },
+  "skin_type_classification": {
+    "task": "classification",
+    "preferred_runtime": "lightgbm",
+    "framework": "lightgbm",
+    "weights_path": "models/weights/skin_type/lightgbm_skin_type.txt",
+    "required": false,
+    "metadata_path": "models/weights/skin_type/lightgbm_skin_type.metadata.json",
+    "classes": [
+      "combination",
+      "dry",
+      "normal",
+      "oily"
+    ]
+  },
+  "product_compatibility": {
+    "task": "ranking",
+    "preferred_runtime": "lightgbm",
+    "framework": "lightgbm",
+    "weights_path": "models/weights/product_match/lightgbm_product_compatibility.txt",
+    "required": false
+  },
+  "routine_ranker": {
+    "task": "ranking",
+    "preferred_runtime": "lightgbm",
+    "framework": "lightgbm",
+    "weights_path": "models/weights/routine/lightgbm_routine_ranker.txt",
     "required": false
   }
 }

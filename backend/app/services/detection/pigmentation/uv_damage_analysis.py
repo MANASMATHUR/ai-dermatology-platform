@@ -1204,16 +1204,16 @@ class UVDamageAnalyzer:
         if np.count_nonzero(valid) < 20:
             return out
 
-        l = lab[:, :, 0].astype(np.float32)
+        lightness = lab[:, :, 0].astype(np.float32)
         v = hsv[:, :, 2].astype(np.float32)
 
-        l_values = l[valid]
+        l_values = lightness[valid]
         v_values = v[valid]
 
         l_thresh = np.percentile(l_values, 8)
         v_thresh = np.percentile(v_values, 8)
 
-        shadow = (l < l_thresh) & (v < v_thresh) & valid
+        shadow = (lightness < l_thresh) & (v < v_thresh) & valid
 
         out[shadow] = 255
         kernel = np.ones((5, 5), dtype=np.uint8)
@@ -1255,11 +1255,11 @@ class UVDamageAnalyzer:
         hsv: ImageArray,
         skin_mask: MaskArray,
     ) -> MaskArray:
-        l = lab[:, :, 0]
+        lightness = lab[:, :, 0]
         v = hsv[:, :, 2]
 
         out = np.zeros(skin_mask.shape, dtype=np.uint8)
-        out[((l > 238) | (v > 248)) & (skin_mask > 0)] = 255
+        out[((lightness > 238) | (v > 248)) & (skin_mask > 0)] = 255
 
         kernel = np.ones((3, 3), dtype=np.uint8)
         out = cv2.morphologyEx(out, cv2.MORPH_OPEN, kernel, iterations=1)

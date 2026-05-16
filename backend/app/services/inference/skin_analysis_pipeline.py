@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-import json
 import logging
 import time
 import uuid
@@ -22,11 +21,12 @@ from typing import Any
 import cv2
 import numpy as np
 
-logger = logging.getLogger(__name__)
-
+from backend.app.core.config import settings
 from backend.app.services.inference import cache as inference_cache
 from backend.app.services.inference.gpu_scheduler import acquire_inference_slot
 from backend.app.services.preprocessing.background_masker import mask_background
+
+logger = logging.getLogger(__name__)
 
 
 # ── JSON serialisation helper ─────────────────────────────────────────────────
@@ -609,7 +609,7 @@ class SkinAnalysisPipeline:
         }
 
         try:
-            report["_assets_bgr"] = _build_visual_assets(face_crop, skin_mask_uint8, acne_raw or {})
+            report["_assets_bgr"] = _safe(_build_visual_assets(face_crop, skin_mask_uint8, acne_raw or {}))
         except Exception as exc:
             logger.warning("visual_asset_build_failed request_id=%s err=%s", request_id, exc)
             report["_assets_bgr"] = {}
@@ -633,6 +633,14 @@ class SkinAnalysisPipeline:
         user_id: str | None = None,
     ) -> dict[str, Any]:
         """Async wrapper — runs the CPU-bound pipeline in a thread pool."""
+        if settings.is_test:
+            return self.analyze(
+                image,
+                request_id=request_id,
+                metadata=metadata,
+                historical_scans=historical_scans,
+                user_id=user_id,
+            )
         loop = asyncio.get_event_loop()
         return await loop.run_in_executor(
             None,

@@ -1,22 +1,38 @@
+seed: 42
 task: acne_detection
 model: yolov8n
 image_size: 640
 epochs: 80
-batch_size: 16
+batch_size: 4
 device: auto
-
 dataset:
-  name: acne04
-  raw_path: datasets/extracted/acne/ACNE04
-  processed_path: datasets/processed/acne
-  split:
-    train: 0.7
-    val: 0.2
-    test: 0.1
-
+  root: datasets/processed/acne_yolo_from_voc
+  format: yolo_detection
+  required_files: [data.yaml, train/images, train/labels, valid/images, valid/labels, test/images, test/labels]
+  alternate_sources:
+    - root: datasets/extracted/acne/ACNE04/raw_original
+      format: pascal_voc_detection
+      image_dir: Classification/JPEGImages
+      annotation_dir: Detection/VOC2007/Annotations
+      classes: [fore]
+split:
+  train: train/images
+  validation: valid/images
+  test: test/images
+augmentations:
+  horizontal_flip: 0.5
+  color_jitter: 0.25
+  mosaic: 0.2
+class_imbalance:
+  strategy: weighted_sampler
+metrics: [map50, map50_95, precision, recall]
+checkpoint:
+  output_dir: models/checkpoints/acne_yolo
+  best_weights_path: models/weights/acne/yolo_acne.pt
+model_versioning:
+  registry_task: acne_detection
+onnx_export:
+  enabled: true
+  output_path: models/onnx/acne_detector.onnx
 classes:
-  - acne_like_lesion
-
-outputs:
-  checkpoint_dir: backend/storage/models/acne
-  export_onnx: true
+  - fore

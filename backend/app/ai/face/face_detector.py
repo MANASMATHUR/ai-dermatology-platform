@@ -135,7 +135,6 @@ def _haar_cascade_path(filename: str) -> str:
         primary = Path(str(data.haarcascades)) / filename
         if primary.is_file():
             return str(primary.resolve())
-    import os
 
     for root in (
         "/usr/share/opencv4/haarcascades",

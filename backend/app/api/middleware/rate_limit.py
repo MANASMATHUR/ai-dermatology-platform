@@ -3,9 +3,9 @@ from __future__ import annotations
 import time
 import logging
 from collections import defaultdict, deque
-from starlette.middleware.base import BaseHTTPMiddleware
-from starlette.requests import Request
-from starlette.responses import JSONResponse, Response
+from starlette.datastructures import Headers
+from starlette.responses import JSONResponse
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 logger = logging.getLogger("api.rate_limit")
 
@@ -17,9 +17,11 @@ DEFAULT_REQUESTS = 60
 DEFAULT_WINDOW_SECONDS = 60
 
 
-def _client_key(request: Request) -> str:
-    forwarded = request.headers.get("X-Forwarded-For")
-    ip = forwarded.split(",")[0].strip() if forwarded else (request.client.host if request.client else "unknown")
+def _client_key(scope: Scope) -> str:
+    headers = Headers(scope=scope)
+    forwarded = headers.get("X-Forwarded-For")
+    client = scope.get("client")
+    ip = forwarded.split(",")[0].strip() if forwarded else (client[0] if client else "unknown")
     return f"rl:{ip}"
 
 
@@ -37,8 +39,11 @@ def _check_memory(key: str, limit: int, window: int) -> bool:
 
 def _check_redis(key: str, limit: int, window: int) -> bool:
     try:
-        import redis
         from backend.app.core.config import settings
+        if settings.is_test:
+            return _check_memory(key, limit, window)
+        import redis
+
         r = redis.from_url(settings.REDIS_URL, socket_connect_timeout=0.5, socket_timeout=0.5)
         pipe = r.pipeline()
         now_ms = int(time.time() * 1000)
@@ -52,24 +57,31 @@ def _check_redis(key: str, limit: int, window: int) -> bool:
         return _check_memory(key, limit, window)
 
 
-class RateLimitMiddleware(BaseHTTPMiddleware):
-    def __init__(self, app, requests_per_window: int = DEFAULT_REQUESTS, window_seconds: int = DEFAULT_WINDOW_SECONDS):
-        super().__init__(app)
+class RateLimitMiddleware:
+    def __init__(self, app: ASGIApp, requests_per_window: int = DEFAULT_REQUESTS, window_seconds: int = DEFAULT_WINDOW_SECONDS):
+        self.app = app
         self.limit = requests_per_window
         self.window = window_seconds
 
-    async def dispatch(self, request: Request, call_next) -> Response:
-        # Skip rate limiting for health checks
-        if request.url.path in ("/health", "/api/v1/health", "/"):
-            return await call_next(request)
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
 
-        key = _client_key(request)
+        # Skip rate limiting for health checks
+        if scope.get("path") in ("/health", "/api/v1/health", "/"):
+            await self.app(scope, receive, send)
+            return
+
+        key = _client_key(scope)
         allowed = _check_redis(key, self.limit, self.window)
         if not allowed:
             logger.warning("Rate limit exceeded: %s", key)
-            return JSONResponse(
+            response = JSONResponse(
                 status_code=429,
                 content={"status": "error", "reason": "rate_limit_exceeded", "retry_after_seconds": self.window},
                 headers={"Retry-After": str(self.window)},
             )
-        return await call_next(request)
+            await response(scope, receive, send)
+            return
+        await self.app(scope, receive, send)

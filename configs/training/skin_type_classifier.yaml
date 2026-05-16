@@ -9,7 +9,11 @@ seed: 42
 device: auto
 
 dataset:
-  processed_path: datasets/processed/skin_type
+  root: datasets/extracted/skin_type
+  format: image_folder_classification
+  sources:
+    - datasets/extracted/skin_type/Oily-Dry-Skin-Dataset
+    - datasets/extracted/skin_type/skin_type_classification_dataset
 
 classes:
   - combination

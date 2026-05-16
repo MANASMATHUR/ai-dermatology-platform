@@ -3,7 +3,6 @@ test_pipeline.py — CI-safe tests for Phase 4 unified pipeline.
 No GPU, no model files required.
 """
 from __future__ import annotations
-import asyncio
 import numpy as np
 import pytest
 

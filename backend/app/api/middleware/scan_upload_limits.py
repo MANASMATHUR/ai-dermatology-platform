@@ -35,6 +35,8 @@ def _memory_allow(key: str, limit: int, window: float, store: dict[str, deque]) 
 
 def _redis_sliding_allow(key: str, limit: int, window: int) -> bool:
     try:
+        if settings.is_test:
+            return _memory_allow(key, limit, float(window), _MEMORY_SCAN)
         import redis
 
         r = redis.from_url(settings.REDIS_URL, socket_connect_timeout=0.5, socket_timeout=0.5)
@@ -81,6 +83,14 @@ def enforce_large_upload_abuse(raw: bytes, request: Request) -> None:
         return _memory_allow(rk, limit, float(window), _MEMORY_ABUSE)
 
     try:
+        if settings.is_test:
+            if not bump_memory():
+                raise HTTPException(
+                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                    detail="Too many large uploads. Try again later.",
+                    headers={"Retry-After": str(window)},
+                )
+            return
         import redis
 
         r = redis.from_url(settings.REDIS_URL, socket_connect_timeout=0.5, socket_timeout=0.5)

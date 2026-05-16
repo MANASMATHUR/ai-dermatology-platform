@@ -51,9 +51,10 @@ class SmartFaceDetector:
         except Exception:
             self.mp_available = False
 
+        haar_dir = getattr(getattr(cv2, "data", None), "haarcascades", "")
         self.haar = cv2.CascadeClassifier(
-            cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
-        )
+            haar_dir + "haarcascade_frontalface_default.xml"
+        ) if haar_dir else cv2.CascadeClassifier()
 
     def detect(self, image_bgr: np.ndarray) -> dict[str, Any]:
         if image_bgr is None or not isinstance(image_bgr, np.ndarray):
@@ -156,6 +157,8 @@ class SmartFaceDetector:
 
         h, w = image_bgr.shape[:2]
         min_size = max(80, int(min(h, w) * 0.12))
+        if self.haar.empty():
+            return []
 
         faces = self.haar.detectMultiScale(
             gray,

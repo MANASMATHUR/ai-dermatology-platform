@@ -31,3 +31,11 @@ def require_auth(credentials: HTTPAuthorizationCredentials | None = Depends(_bea
     except Exception:
         logger.warning("Auth failed")
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token")
+
+
+async def optional_auth_async(credentials: HTTPAuthorizationCredentials | None = Depends(_bearer)) -> dict | None:
+    return optional_auth(credentials)
+
+
+async def require_auth_async(credentials: HTTPAuthorizationCredentials | None = Depends(_bearer)) -> dict:
+    return require_auth(credentials)

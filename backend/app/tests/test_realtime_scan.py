@@ -1,7 +1,6 @@
 """test_realtime_scan.py — Phase 5 tests for face acquisition, preprocessing, and realtime scan."""
 from __future__ import annotations
 import base64
-import io
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
@@ -27,7 +26,6 @@ def _encode_b64(img: np.ndarray) -> str:
 class TestBlurDetector:
     def test_sharp_image_high_score(self):
         from backend.app.services.face_acquisition.blur_detector import compute_blur_score
-        import cv2
         img = np.random.randint(0, 255, (200, 200, 3), dtype=np.uint8)
         score = compute_blur_score(img)
         assert score >= 0.0
@@ -109,7 +107,6 @@ class TestDuplicateScanDetector:
         from backend.app.services.face_acquisition.duplicate_scan_detector import (
             compute_phash, is_duplicate,
         )
-        import cv2
         # Use a checkerboard vs solid — very different perceptual hash
         img1 = np.zeros((64, 64, 3), dtype=np.uint8)
         img1[::2, ::2] = 255  # checkerboard

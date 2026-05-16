@@ -10,14 +10,11 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from backend.app.services.face_acquisition.face_detector import detect_face_bbox
-from backend.app.services.face_acquisition.blur_detector import compute_blur_score
-from backend.app.services.face_acquisition.lighting_checker import check_lighting
 from backend.app.services.face_acquisition.pose_estimator import estimate_pose
 from backend.app.services.face_acquisition.landmark_extractor import extract_landmarks
 from backend.app.services.face_acquisition.occlusion_detector import detect_occlusions
 from backend.app.services.face_acquisition.frame_quality import assess_frame_quality
 from backend.app.services.face_acquisition.capture_guidance_generator import generate_guidance
-from backend.app.services.preprocessing.image_normalization import normalize_image
 from backend.app.services.preprocessing.illumination_correction import correct_illumination
 from backend.app.services.preprocessing.color_consistency import correct_white_balance
 from backend.app.services.preprocessing.shadow_removal import remove_shadows

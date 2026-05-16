@@ -55,10 +55,10 @@ class AcneDetectionDataset:
         transform: Callable | None = None,
         classes: list[str] | None = None,
     ):
-        torch, Dataset = _require_torch()
-        self._Dataset = Dataset
-
         validate_dataset_dir(images_dir, labels_dir)
+
+        _, Dataset = _require_torch()
+        self._Dataset = Dataset
 
         self.images_dir = Path(images_dir)
         self.labels_dir = Path(labels_dir)

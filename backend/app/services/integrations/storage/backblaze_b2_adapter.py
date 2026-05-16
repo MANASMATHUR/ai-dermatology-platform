@@ -2,7 +2,6 @@
 from __future__ import annotations
 import logging
 
-from backend.app.core.config import settings
 from backend.app.services.storage.storage_service import StorageAdapter, StoredFile
 
 logger = logging.getLogger("storage.b2")

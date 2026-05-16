@@ -3,7 +3,6 @@ test_api.py — CI-safe tests for Phase 5 API layer.
 No GPU, no model files, no real DB connections required.
 """
 from __future__ import annotations
-import io
 import json
 from unittest.mock import AsyncMock, MagicMock, patch
 

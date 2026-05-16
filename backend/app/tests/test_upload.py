@@ -8,9 +8,8 @@ from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app
 from backend.app.services.storage.file_validation import (
-    validate_image, validate_video, validate_scan, validate_document,
+    validate_image, validate_scan, validate_document,
     safe_upload_path, _sanitize_filename,
-    ALLOWED_IMAGE_EXTENSIONS, ALLOWED_SCAN_EXTENSIONS,
 )
 from backend.app.services.storage.retention_policy_service import get_ttl, is_expired, expiry_timestamp
 from backend.app.services.storage.storage_cleanup_service import cleanup_expired_local_files
@@ -115,7 +114,6 @@ def test_safe_upload_path_prevents_traversal(tmp_path):
     """safe_upload_path sanitizes the filename first, so a symlink-based traversal
     is the real threat. Verify the realpath check works with a symlink attack."""
     import os
-    from fastapi import HTTPException
     # Create a symlink that points outside tmp_path
     outside = tmp_path.parent / "outside.txt"
     outside.write_text("secret")
@@ -166,7 +164,7 @@ def test_cleanup_dry_run_no_deletion(tmp_path):
     img_dir.mkdir()
     old_file = img_dir / "old.jpg"
     old_file.write_bytes(b"data")
-    import os, time
+    import os
     os.utime(str(old_file), (0, 0))  # set mtime to epoch
 
     with patch("backend.app.services.storage.storage_cleanup_service.settings") as mock_settings:

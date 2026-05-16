@@ -30,14 +30,14 @@ class PigmentationDataset:
         transform: Callable | None = None,
         classes: list[str] | None = None,
     ):
-        _require_torch()
-
         root = Path(root_dir)
         if not root.exists():
             raise FileNotFoundError(
                 f"Pigmentation dataset directory not found: {root_dir}\n"
                 "Expected ImageFolder layout: root/class_name/image.jpg"
             )
+
+        _require_torch()
 
         self.classes = classes or sorted([d.name for d in root.iterdir() if d.is_dir()])
         if not self.classes:

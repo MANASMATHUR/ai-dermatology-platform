@@ -1,0 +1,24 @@
+seed: 42
+dataset:
+  root: datasets/extracted/lesions/ISIC_2024_Training_Input
+  format: metadata_csv_images
+  required_files: [metadata.csv]
+  readiness: not_ready_no_detection_annotations
+split:
+  train: null
+  validation: null
+  test: null
+augmentations:
+  horizontal_flip: 0.5
+  color_jitter: 0.2
+  mosaic: 0.2
+class_imbalance:
+  strategy: weighted_sampler
+metrics: [map50, map50_95, precision, recall]
+checkpoint:
+  output_dir: models/checkpoints/spot_yolo
+model_versioning:
+  registry_task: spot_detection
+onnx_export:
+  enabled: true
+  output_path: models/onnx/spot_detector.onnx

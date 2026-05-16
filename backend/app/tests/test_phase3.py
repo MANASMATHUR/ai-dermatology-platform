@@ -262,7 +262,7 @@ def test_quality_gate_no_face():
 # ── Track C: capture guidance ─────────────────────────────────────────────────
 
 def test_capture_session_lifecycle():
-    from backend.app.services.realtime.capture_guidance import CaptureSession, check_angle_match
+    from backend.app.services.realtime.capture_guidance import CaptureSession
     session = CaptureSession(required_angles=["front", "left"])
     assert session.current_angle == "front"
     assert not session.complete
@@ -332,7 +332,7 @@ def test_session_create_and_get():
 
 
 def test_session_update():
-    from backend.app.services.realtime.scan_session_manager import create_session, update_session, get_session, close_session
+    from backend.app.services.realtime.scan_session_manager import create_session, update_session, close_session
     session = create_session()
     sid = session["session_id"]
     updated = update_session(sid, {"frames_processed": 10})

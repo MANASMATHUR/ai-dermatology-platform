@@ -11,7 +11,7 @@ from backend.app.ai.utils.logging import get_ai_logger
 
 logger = get_ai_logger("model_loader")
 
-RuntimeKind = Literal["tensorrt", "onnx", "pytorch", "none"]
+RuntimeKind = Literal["tensorrt", "onnx", "pytorch", "lightgbm", "none"]
 
 
 @dataclass
@@ -49,6 +49,8 @@ def resolve_for_task(task_key: str) -> ResolvedModel:
         return ResolvedModel(task_key, "onnx", onnx_p, fw, cfg)
     pt = _resolve(cfg.get("weights_path"))
     if pt is not None:
+        if str(cfg.get("framework", "")).lower() == "lightgbm" or pt.suffix.lower() in {".txt", ".lgb", ".lgbm"}:
+            return ResolvedModel(task_key, "lightgbm", pt, fw, cfg)
         return ResolvedModel(task_key, "pytorch", pt, fw, cfg)
     return ResolvedModel(task_key, "none", None, fw, cfg)
 

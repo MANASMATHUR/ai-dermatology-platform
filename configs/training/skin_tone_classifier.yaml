@@ -1,0 +1,23 @@
+seed: 42
+dataset:
+  root: datasets/extracted/skin_tone
+  format: lab_ycbcr_image_folder_or_calibration_csv
+  required_files: []
+  candidate_sources:
+    - datasets/extracted/general_skin/train
+  readiness: not_ready_skin_tone_folder_empty
+split:
+  train: null
+  validation: null
+  test: null
+augmentations:
+  color_constancy_jitter: 0.15
+class_imbalance:
+  strategy: class_weight
+metrics: [accuracy, macro_f1, calibration_error, per_tone_recall]
+checkpoint:
+  output_dir: models/checkpoints/skin_tone_classifier
+model_versioning:
+  registry_task: skin_tone
+onnx_export:
+  enabled: false

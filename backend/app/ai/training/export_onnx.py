@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
 
 from backend.app.ai.utils.logging import get_ai_logger
 

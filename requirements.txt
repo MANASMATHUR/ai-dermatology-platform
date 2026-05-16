@@ -17,6 +17,10 @@ torchaudio==2.3.0
 ultralytics==8.2.82
 
 python-multipart==0.0.9
+python-jose[cryptography]==3.5.0
+passlib==1.7.4
+bcrypt==4.0.1
+email-validator==2.3.0
 
 onnx==1.16.2
 onnxruntime-gpu==1.18.1

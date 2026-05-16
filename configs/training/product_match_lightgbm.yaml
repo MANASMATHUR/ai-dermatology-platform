@@ -1,0 +1,17 @@
+seed: 42
+dataset:
+  root: datasets/metadata
+  format: tabular_csv
+  required_files: [metadata.csv]
+split:
+  validation_ratio: 0.2
+augmentations: {}
+class_imbalance:
+  strategy: query_group_weighting
+metrics: [auc, ndcg, log_loss]
+checkpoint:
+  output_dir: models/checkpoints/product_match_lightgbm
+model_versioning:
+  registry_task: product_compatibility
+onnx_export:
+  enabled: false

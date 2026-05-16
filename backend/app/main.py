@@ -1,6 +1,7 @@
 """main.py — FastAPI application entry point."""
 from __future__ import annotations
 import logging
+import os
 import uvicorn
 from contextlib import asynccontextmanager
 
@@ -31,7 +32,6 @@ from backend.app.api.routes.upload import router as upload_router
 from backend.app.api.routes.face_scan import router as face_scan_router
 from backend.app.api.routes.analysis import router as analysis_router
 from backend.app.api.routes.skin_journey import router as skin_journey_router
-from backend.app.api.v1.analyze_skin import router as analyze_skin_router
 
 configure_logging()
 logger = logging.getLogger(__name__)
@@ -40,11 +40,12 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("Starting AI Dermatology Backend (env=%s)", settings.ENVIRONMENT)
-    try:
-        from backend.app.db.mongodb import ensure_indexes
-        await ensure_indexes()
-    except Exception as exc:
-        logger.warning("MongoDB index setup skipped: %s", exc)
+    if not settings.is_test and "PYTEST_CURRENT_TEST" not in os.environ:
+        try:
+            from backend.app.db.mongodb import ensure_indexes
+            await ensure_indexes()
+        except Exception as exc:
+            logger.warning("MongoDB index setup skipped: %s", exc)
     yield
     try:
         from backend.app.db.mongodb import close as mongo_close
@@ -105,7 +106,7 @@ app.include_router(lifestyle_router)
 app.include_router(upload_router)
 app.include_router(face_scan_router)
 app.include_router(analysis_router)
-app.include_router(analyze_skin_router)
+app.include_router(skin_journey_router)
 
 
 # ── Root ──────────────────────────────────────────────────────────────────────

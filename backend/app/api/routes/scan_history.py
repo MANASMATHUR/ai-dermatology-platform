@@ -5,7 +5,7 @@ import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from backend.app.api.middleware.auth_middleware import require_auth
+from backend.app.api.middleware.auth_middleware import require_auth_async
 from backend.app.services.storage import report_storage_service as rss
 
 logger = logging.getLogger("api.scan_history")
@@ -27,7 +27,7 @@ async def get_user_scans(
     user_id: str,
     limit: int = Query(default=20, ge=1, le=100),
     skip: int = Query(default=0, ge=0),
-    auth: dict = Depends(require_auth),
+    auth: dict = Depends(require_auth_async),
 ):
     """Return paginated scan analysis reports for the authenticated user only."""
     uid = _auth_sub(auth)
@@ -44,7 +44,7 @@ async def get_user_scans(
 async def get_skin_progress(
     user_id: str,
     limit: int = Query(default=30, ge=1, le=100),
-    auth: dict = Depends(require_auth),
+    auth: dict = Depends(require_auth_async),
 ):
     """
     Return a time-ordered list of key skin scores for progress charting.
@@ -69,7 +69,7 @@ async def get_skin_progress(
 async def get_recommendation_history(
     user_id: str,
     limit: int = Query(default=10, ge=1, le=50),
-    auth: dict = Depends(require_auth),
+    auth: dict = Depends(require_auth_async),
 ):
     uid = _auth_sub(auth)
     if uid != user_id:
@@ -84,7 +84,7 @@ async def get_recommendation_history(
 )
 async def get_report(
     request_id: str,
-    auth: dict = Depends(require_auth),
+    auth: dict = Depends(require_auth_async),
 ):
     report = await rss.get_report(request_id)
     if report is None:
@@ -101,7 +101,7 @@ async def get_report(
 )
 async def delete_report(
     request_id: str,
-    auth: dict = Depends(require_auth),
+    auth: dict = Depends(require_auth_async),
 ):
     report = await rss.get_report(request_id)
     if report is None:

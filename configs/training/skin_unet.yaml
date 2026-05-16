@@ -1,0 +1,27 @@
+seed: 42
+dataset:
+  root: datasets/processed/skin_segmentation_from_celeba
+  format: binary_skin_segmentation
+  source_image_dir: datasets/extracted/segmentation/CelebAMask-HQ/CelebA-HQ-img
+  mask_dir: datasets/processed/skin_segmentation_from_celeba/masks
+  required_files: [masks, splits/train.txt, splits/val.txt, splits/test.txt, DATASET_FORMAT.md, summary.json]
+split:
+  train: splits/train.txt
+  validation: splits/val.txt
+  test: splits/test.txt
+classes:
+  - skin
+augmentations:
+  horizontal_flip: 0.5
+  affine: 0.2
+  brightness_contrast: 0.25
+class_imbalance:
+  loss: dice_bce
+metrics: [dice, iou, pixel_accuracy]
+checkpoint:
+  output_dir: models/checkpoints/skin_unet
+model_versioning:
+  registry_task: skin_segmentation
+onnx_export:
+  enabled: true
+  output_path: models/onnx/skin_segmenter.onnx

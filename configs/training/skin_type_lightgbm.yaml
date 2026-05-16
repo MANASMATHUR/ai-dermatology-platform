@@ -1,0 +1,23 @@
+seed: 42
+dataset:
+  root: datasets/extracted/skin_type
+  format: image_folder_feature_extraction
+  required_files:
+    - Oily-Dry-Skin-Dataset/train
+    - Oily-Dry-Skin-Dataset/valid
+    - Oily-Dry-Skin-Dataset/test
+    - skin_type_classification_dataset/train
+    - skin_type_classification_dataset/valid
+    - skin_type_classification_dataset/test
+split:
+  validation_ratio: 0.2
+augmentations: {}
+class_imbalance:
+  strategy: balanced_class_weight
+metrics: [accuracy, macro_f1, log_loss]
+checkpoint:
+  output_dir: models/checkpoints/skin_type_lightgbm
+model_versioning:
+  registry_task: skin_type_classification
+onnx_export:
+  enabled: false

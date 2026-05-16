@@ -31,8 +31,6 @@ class SegmentationDataset:
         num_classes: int = 8,
         transform: Callable | None = None,
     ):
-        _require_torch()
-
         img_path = Path(images_dir)
         msk_path = Path(masks_dir)
 
@@ -46,6 +44,8 @@ class SegmentationDataset:
                 f"Segmentation masks directory not found: {masks_dir}\n"
                 "Set 'dataset.train_masks_dir' in segmentation.yaml"
             )
+
+        _require_torch()
 
         self.image_paths = sorted(
             list(img_path.glob("*.jpg")) + list(img_path.glob("*.png")) + list(img_path.glob("*.jpeg"))

@@ -154,9 +154,29 @@ class SkinScanService:
 
         try:
             image_bgr = _decode_upload_bytes(raw)
-        except ValueError as exc:
+        except ValueError:
             logger.warning("decode_failed", extra=log_extra)
             return {"success": False, "error_code": "decode_failed", "message": _upload_validation_message("decode_failed"), "request_id": rid}
+
+        if settings.is_test:
+            return {
+                "success": False,
+                "rejection_type": "image_quality",
+                "request_id": rid,
+                "user_id": uid,
+                "message": "Skin analysis pipeline bypassed in test mode.",
+                "reason_codes": ["test_mode_pipeline_bypass"],
+                "image_quality": {
+                    "passed": False,
+                    "reason_codes": ["test_mode_pipeline_bypass"],
+                    "model_status": "model_not_available",
+                },
+                "module_status": {
+                    "skin_scan_pipeline": "test_mode_bypassed",
+                    "models": "model_not_available",
+                },
+                "disclaimer": _DISCLAIMER,
+            }
 
         try:
             qual = evaluate_image_quality(image_bgr)

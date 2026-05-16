@@ -1,0 +1,28 @@
+seed: 42
+dataset:
+  root: datasets/extracted/segmentation
+  format: image_mask_segmentation
+  required_files: []
+  candidate_sources:
+    - datasets/extracted/segmentation/CelebAMask-HQ
+    - datasets/extracted/general_skin/dataset/pigmentation
+    - datasets/extracted/general_skin/dataset-new/pigmentation
+  readiness: not_ready_no_pigmentation_masks_detected
+split:
+  train: null
+  validation: null
+  test: null
+augmentations:
+  horizontal_flip: 0.5
+  color_jitter: 0.3
+  random_crop: 0.2
+class_imbalance:
+  loss: focal_dice
+metrics: [dice, iou, sensitivity, specificity]
+checkpoint:
+  output_dir: models/checkpoints/pigmentation_unet
+model_versioning:
+  registry_task: pigmentation_segmentation
+onnx_export:
+  enabled: true
+  output_path: models/onnx/pigmentation_unet.onnx

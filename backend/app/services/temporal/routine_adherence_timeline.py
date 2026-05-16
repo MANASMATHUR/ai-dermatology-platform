@@ -20,8 +20,8 @@ def build_adherence_timeline(
     if not adherence_logs:
         return {"completion_rate": None, "streak": 0, "timeline": []}
 
-    sorted_logs = sorted(adherence_logs, key=lambda l: l.get("date") or "")
-    completed = [l for l in sorted_logs if l.get("completed", False)]
+    sorted_logs = sorted(adherence_logs, key=lambda log: log.get("date") or "")
+    completed = [log for log in sorted_logs if log.get("completed", False)]
     rate = round(len(completed) / len(sorted_logs), 3)
 
     # Current streak (consecutive completed from end)

@@ -43,7 +43,7 @@ def optimize_onnx_to_trt(
         ) from exc
 
     try:
-        import pycuda.driver as cuda
+        import pycuda.driver
         import pycuda.autoinit  # noqa: F401
     except ImportError as exc:
         raise ImportError("pycuda is required. pip install pycuda") from exc
@@ -56,7 +56,7 @@ def optimize_onnx_to_trt(
     with open(onnx_path, "rb") as f:
         if not parser.parse(f.read()):
             errors = [str(parser.get_error(i)) for i in range(parser.num_errors)]
-            raise RuntimeError(f"ONNX parse failed:\n" + "\n".join(errors))
+            raise RuntimeError("ONNX parse failed:\n" + "\n".join(errors))
 
     config = builder.create_builder_config()
     config.set_memory_pool_limit(trt.MemoryPoolType.WORKSPACE, workspace_gb * (1 << 30))

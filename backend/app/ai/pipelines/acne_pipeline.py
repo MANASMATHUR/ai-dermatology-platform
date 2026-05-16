@@ -45,7 +45,6 @@ def classical_acne_proxy(image_bgr: np.ndarray, regions: dict[str, Any], scan_di
     h, w = image_bgr.shape[:2]
     lab = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2LAB)
     a = lab[:, :, 1].astype(np.float32)
-    bch = lab[:, :, 2].astype(np.float32)
     high_a = (a > np.percentile(a, 92)).astype(np.uint8) * 255
     heat = cv2.normalize(high_a, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
     heat_path = scan_dir / "acne_heatmap.png"

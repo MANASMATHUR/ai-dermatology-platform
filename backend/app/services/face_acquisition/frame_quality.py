@@ -2,7 +2,7 @@
 from __future__ import annotations
 from typing import Any
 import numpy as np
-from .blur_detector import compute_blur_score, is_blurry
+from .blur_detector import compute_blur_score
 from .lighting_checker import check_lighting
 
 
