@@ -87,6 +87,13 @@ class SmartFaceDetector:
                 "error": "no_valid_face",
                 "candidates": candidates,
                 "valid_candidates": [],
+                "debug": self._debug_payload(
+                    raw_count=len(candidates),
+                    filtered_count=0,
+                    primary_bbox=None,
+                    secondary_bboxes=[],
+                    reason="all_detections_filtered",
+                ),
             }
 
         valid_candidates = sorted(
@@ -96,17 +103,31 @@ class SmartFaceDetector:
         )
 
         primary = valid_candidates[0]
+        secondary_candidates = self._secondary_face_candidates(primary, valid_candidates[1:])
+        multi_face = len(secondary_candidates) > 0
+        warnings = []
+        if len(candidates) > 1 and not multi_face:
+            warnings.append("possible_extra_face_ignored")
+        reason = "strong_separate_secondary_faces" if multi_face else "single_primary_after_filtering"
 
         return {
             "bbox": primary["bbox"],
             "confidence": round(float(primary["confidence"]), 4),
             "method": primary["method"],
-            "multi_face": len(valid_candidates) > 1,
-            "num_faces": len(valid_candidates),
+            "multi_face": multi_face,
+            "num_faces": 1 + len(secondary_candidates),
             "side_face_likely": self._side_face_likely(primary["bbox"]),
             "error": None,
             "candidates": candidates,
-            "valid_candidates": valid_candidates,
+            "valid_candidates": [primary, *secondary_candidates],
+            "debug": self._debug_payload(
+                raw_count=len(candidates),
+                filtered_count=1 + len(secondary_candidates),
+                primary_bbox=primary["bbox"],
+                secondary_bboxes=[c["bbox"] for c in secondary_candidates],
+                reason=reason,
+                warnings=warnings,
+            ),
         }
 
     def _detect_mediapipe(self, image_bgr: np.ndarray) -> list[dict[str, Any]]:
@@ -180,7 +201,7 @@ class SmartFaceDetector:
                 {
                     "bbox": [x1, y1, x2, y2],
                     "confidence": 0.55,
-                    "method": "opencv_haar_filtered",
+                    "method": "opencv_haar",
                 }
             )
 
@@ -226,6 +247,10 @@ class SmartFaceDetector:
             if candidate["method"].startswith("mediapipe") and confidence < self.min_confidence:
                 continue
 
+            # Haar fallback must be strong enough to count as a valid primary.
+            if candidate["method"].startswith("opencv_haar") and confidence < 0.55:
+                continue
+
             # Reject faces very close to border unless large/clear.
             border_margin_x = image_width * 0.03
             border_margin_y = image_height * 0.03
@@ -268,6 +293,59 @@ class SmartFaceDetector:
 
         # Remove near-duplicate overlapping detections.
         return self._non_max_suppression(valid, iou_threshold=0.35)
+
+    def _secondary_face_candidates(
+        self,
+        primary: dict[str, Any],
+        candidates: list[dict[str, Any]],
+    ) -> list[dict[str, Any]]:
+        px1, py1, px2, py2 = primary["bbox"]
+        primary_area = max(1, (px2 - px1) * (py2 - py1))
+        secondary: list[dict[str, Any]] = []
+
+        for candidate in candidates:
+            confidence = float(candidate.get("confidence", 0.0))
+            if confidence < 0.60:
+                continue
+
+            x1, y1, x2, y2 = candidate["bbox"]
+            area = max(0, x2 - x1) * max(0, y2 - y1)
+            if area < primary_area * 0.35:
+                continue
+
+            if self._iou(candidate["bbox"], primary["bbox"]) >= 0.30:
+                continue
+
+            center_x = (x1 + x2) / 2
+            center_y = (y1 + y2) / 2
+            if px1 <= center_x <= px2 and py1 <= center_y <= py2:
+                continue
+
+            secondary.append(candidate)
+
+        return secondary
+
+    def _debug_payload(
+        self,
+        *,
+        raw_count: int,
+        filtered_count: int,
+        primary_bbox: list[int] | None,
+        secondary_bboxes: list[list[int]],
+        reason: str,
+        warnings: list[str] | None = None,
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "raw_face_count": int(raw_count),
+            "filtered_face_count": int(filtered_count),
+            "ignored_face_count": max(0, int(raw_count) - int(filtered_count)),
+            "primary_face_bbox": [int(v) for v in primary_bbox] if primary_bbox else None,
+            "secondary_face_bboxes": [[int(v) for v in bbox] for bbox in secondary_bboxes],
+            "multi_face_decision_reason": reason,
+        }
+        if warnings:
+            payload["warnings"] = warnings
+        return payload
 
     def _non_max_suppression(
         self,
@@ -334,4 +412,11 @@ class SmartFaceDetector:
             "error": error,
             "candidates": [],
             "valid_candidates": [],
+            "debug": self._debug_payload(
+                raw_count=0,
+                filtered_count=0,
+                primary_bbox=None,
+                secondary_bboxes=[],
+                reason=error,
+            ),
         }

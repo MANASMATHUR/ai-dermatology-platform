@@ -1,0 +1,94 @@
+datasets_root: datasets
+
+datasets:
+  segmentation:
+    celebamask_hq:
+      path: datasets/extracted/segmentation/CelebAMask-HQ
+      task: face_skin_segmentation
+      type: segmentation
+      status: raw_extracted
+
+    helen:
+      path: datasets/extracted/segmentation/helen-master
+      task: face_parsing_segmentation
+      type: segmentation
+      status: raw_extracted
+
+  acne:
+    acne04:
+      path: datasets/extracted/acne/ACNE04
+      task: acne_detection_grading
+      type: detection_classification
+      status: raw_extracted
+
+  wrinkles:
+    ffhq_wrinkle:
+      path: datasets/extracted/wrinkles/ffhq-wrinkle-dataset
+      task: wrinkle_segmentation
+      type: segmentation
+      status: raw_extracted
+
+    weak_wrinkle_masks:
+      path: datasets/extracted/wrinkles/weak_wrinkle_masks
+      task: weak_wrinkle_segmentation
+      type: segmentation
+      status: raw_extracted
+
+  lesions:
+    isic_2024:
+      path: datasets/extracted/lesions/ISIC_2024_Training_Input
+      task: lesion_safety_validation
+      type: classification
+      status: raw_extracted
+
+  skin_type:
+    skin_type_classification:
+      path: datasets/extracted/skin_type/skin_type_classification_dataset
+      task: oily_dry_normal_combination_skin_type
+      type: classification
+      status: raw_extracted
+
+    oily_dry_skin:
+      path: datasets/extracted/skin_type/Oily-Dry-Skin-Dataset
+      task: oily_dry_skin_classification
+      type: classification
+      status: raw_extracted
+
+  cosmetic:
+    botox:
+      path: datasets/extracted/cosmetic_procedure/botox
+      task: cosmetic_procedure_visual_indicators
+      type: classification
+      status: raw_extracted
+
+  makeup:
+    makeup:
+      path: datasets/extracted/makeup/makeup
+      task: makeup_detection
+      type: classification
+      status: raw_extracted
+
+  general_skin:
+    skin_v2:
+      path: datasets/extracted/general_skin/Skin_v2
+      task: general_skin_condition
+      type: classification
+      status: raw_extracted
+
+    data_2:
+      path: datasets/extracted/general_skin/data-2
+      task: general_skin_condition
+      type: unknown
+      status: raw_extracted
+
+    dataset:
+      path: datasets/extracted/general_skin/dataset
+      task: unknown_skin_dataset
+      type: unknown
+      status: needs_inspection
+
+    dataset_new:
+      path: datasets/extracted/general_skin/dataset-new
+      task: unknown_skin_dataset
+      type: unknown
+      status: needs_inspection

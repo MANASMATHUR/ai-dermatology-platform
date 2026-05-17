@@ -1,80 +1,169 @@
-# ============================================================
-# GlowUp / AI Dermatology Platform
-# ============================================================
-
-# ----------------------------
-# Python
-# ----------------------------
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-*.pyd
-*.pyo
-*.egg-info/
-.eggs/
-dist/
-build/
-wheelhouse/
-pip-wheel-metadata/
-
-# Virtual environments
-venv/
-env/
-.venv/
-.derm/
-derm/
-ENV/
-
-# Python tooling
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-coverage.xml
-htmlcov/
-.cache/
-.tox/
-.nox/
-
-# ----------------------------
 # Environment / secrets
-# ----------------------------
 .env
 .env.*
 !.env.example
-
 *.pem
 *.key
-*.crt
-*.cert
 *.p12
 *.pfx
+*.crt
+*.cert
+*serviceAccount*.json
+*firebase-admin*.json
+*credentials*.json
+*secret*.json
+*token*.json
 secrets/
 credentials/
-service-account*.json
-google-credentials*.json
-firebase-service-account*.json
 
-# ----------------------------
-# Local datasets - DO NOT PUSH
-# ----------------------------
-datasets/
-dataset/
-data/
-raw_data/
-training_data/
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+venv/
+.venv/
+derm/
+env/
+ENV/
+.cache/
 
-# Dataset archives
+# Node / frontend
+node_modules/
+.pnpm-store/
+dist/
+build/
+.next/
+.nuxt/
+.svelte-kit/
+.turbo/
+.vite/
+coverage/
+*.tsbuildinfo
+out/
+.vercel/
+.netlify/
+
+# Workspace build outputs
+Visage-Refine/artifacts/*/dist/
+Visage-Refine/lib/*/dist/
+Visage-Refine/lib/*/*.tsbuildinfo
+Visage-Refine/artifacts/*/*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+logs/
+*.out
+*.err
+uvicorn.log
+gunicorn.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.nfs*
+
+# Backend runtime/generated files
+backend/storage/uploads/
+backend/storage/generated/
+backend/storage/masks/
+backend/storage/heatmaps/
+backend/storage/tmp/
+backend/storage/reports/
+backend/storage/cache/
+/uploads/
+/storage/
+/tmp/
+/media/
+/generated/
+/outputs/
+
+# Databases / local state
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+mongodb_data/
+postgres_data/
+redis_data/
+docker-data/
+
+# AI/model artifacts
+*.pt
+*.pth
+*.onnx
+*.tflite
+*.ckpt
+*.safetensors
+/models/weights/**
+/models/checkpoints/**
+/models/**/*.pt
+/models/**/*.pth
+/models/**/*.onnx
+/models/**/*.tflite
+/models/**/*.ckpt
+/models/**/*.safetensors
+/model_weights/
+/weights/
+/runs/
+/wandb/
+/mlruns/
+/checkpoints/
+/lightning_logs/
+/tensorboard/
+backend/storage/models/
+backend/storage/checkpoints/
+
+# Large media/test artifacts
+*.mp4
+*.mov
+*.avi
+*.webm
 *.zip
 *.tar
 *.tar.gz
-*.tgz
 *.rar
 *.7z
 *.gz
+*.heic
+*.heif
+test_face.jpeg
+test_face.jpg
+test_face.png
+test_*.jpeg
+test_*.jpg
+test_*.png
 
-# Large dataset files
+# Local datasets - do not push
+/datasets/
+/dataset/
+/raw_data/
+/training_data/
+/ai/datasets/raw/
+/ai/datasets/processed/
+/data/backups/
+/data/exports/
+/data/reports/
 *.csv
 *.tsv
 *.xlsx
@@ -86,146 +175,32 @@ training_data/
 *.mat
 *.npy
 *.npz
-
-# But allow safe examples/docs if needed
 !docs/**/*.csv
 !examples/**/*.csv
 !configs/**/*.json
 !configs/**/*.yaml
 !configs/**/*.yml
+!ai/datasets/splits/*.csv
 
-# ----------------------------
-# ML models / checkpoints
-# ----------------------------
-*.pt
-*.pth
-*.ckpt
-*.onnx
-*.engine
-*.tflite
-*.pb
-*.h5
-*.keras
-*.pkl
-*.pickle
-*.joblib
-*.safetensors
-
-checkpoints/
-runs/
-wandb/
-mlruns/
-artifacts/
-lightning_logs/
-tensorboard/
-logs/training/
-
-# Local model storage
-backend/storage/models/
-backend/storage/checkpoints/
-
-# ----------------------------
-# Generated files / uploads
-# ----------------------------
-backend/storage/generated/
-backend/storage/uploads/
-backend/storage/reports/
-backend/storage/masks/
-backend/storage/heatmaps/
-backend/storage/cache/
-media/
-uploads/
-generated/
-outputs/
-
-# ----------------------------
-# Database / local services
-# ----------------------------
-*.db
-*.sqlite
-*.sqlite3
-mongodb_data/
-postgres_data/
-redis_data/
-docker-data/
-
-# ----------------------------
-# Logs
-# ----------------------------
-logs/
-*.log
-*.out
-*.err
-uvicorn.log
-gunicorn.log
-
-# ----------------------------
-# OS / editor
-# ----------------------------
-.DS_Store
-Thumbs.db
-desktop.ini
-
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-.nfs*
-
-# ----------------------------
-# Node / frontend
-# ----------------------------
-node_modules/
-.next/
-.nuxt/
-.svelte-kit/
-dist/
-build/
-out/
-.vercel/
-.netlify/
-.turbo/
-coverage/
-
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
-# ----------------------------
-# Docker local overrides
-# ----------------------------
-docker-compose.override.yml
-docker-compose.local.yml
-
-# ----------------------------
-# Kiro / local AI assistant files
-# ----------------------------
-.kiro/
-kiro/
+# Keep lightweight model registry/placeholders, not actual weights.
+!/models/**/.gitkeep
+!/models/weights/
+!/models/weights/**/
+!/models/weights/**/.gitkeep
 
 # Local generated structure/debug files
 structure.txt
+structure_data.txt
 structure_cleaned.txt
 structure_updated.txt
 project_structure.txt
 tree.txt
 create_full_structure_safe.sh
 
-# Private/test images
-test_face.jpeg
-test_face.jpg
-test_face.png
-test_*.jpeg
-test_*.jpg
-test_*.png
-*.heic
-*.heif
+# Docker local overrides
+docker-compose.override.yml
+docker-compose.local.yml
 
-# Runtime/private uploads
-uploads/
-media/
-backend/storage/uploads/*
-backend/storage/processed/*
-!backend/storage/**/.gitkeep
+# Local AI assistant files
+.kiro/
+kiro/

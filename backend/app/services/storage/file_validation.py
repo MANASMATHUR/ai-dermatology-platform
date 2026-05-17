@@ -18,7 +18,7 @@ ALLOWED_DEPTH_EXTENSIONS = {".npy", ".npz"}
 ALLOWED_DOC_EXTENSIONS   = {".pdf", ".jpg", ".jpeg", ".png"}
 
 ALLOWED_IMAGE_MIMES = {
-    "image/jpeg", "image/png", "image/webp",
+    "image/jpeg", "image/jpg", "image/pjpeg", "image/png", "image/webp",
     "image/heic", "image/heif",
     # iOS often sends these for HEIC
     "image/x-heic", "image/x-heif",
@@ -30,7 +30,7 @@ ALLOWED_SCAN_MIMES  = {
     "application/x-ply", "text/plain",  # .xyz/.pts are plain text
 }
 ALLOWED_DEPTH_MIMES = {"application/octet-stream", "application/x-npy", "application/x-npz"}
-ALLOWED_DOC_MIMES   = {"application/pdf", "image/jpeg", "image/png"}
+ALLOWED_DOC_MIMES   = {"application/pdf", "image/jpeg", "image/jpg", "image/pjpeg", "image/png"}
 
 
 def _ext(filename: str) -> str:

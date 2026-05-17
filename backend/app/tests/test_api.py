@@ -193,6 +193,45 @@ async def test_analyze_skin_corrupt_image():
             files={"image": ("bad.jpg", b"not_image_data_xyz", "image/jpeg")},
         )
     assert r.status_code == 400
+    body = r.json()
+    assert body["success"] is False
+    assert body["rejection_type"] == "unsupported_file_type"
+    assert body["reason_codes"] == ["unsupported_file_type"]
+    assert "request_id" in body
+
+
+@pytest.mark.asyncio
+async def test_analyze_skin_corrupt_jpeg_returns_decode_reason():
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+        r = await c.post(
+            "/api/v1/analyze/skin",
+            files={"image": ("bad.jpg", b"\xff\xd8\xffnot-a-real-jpeg", "image/jpeg")},
+        )
+    assert r.status_code == 400
+    body = r.json()
+    assert body["success"] is False
+    assert body["rejection_type"] == "image_decode_failed"
+    assert body["reason_codes"] == ["image_decode_failed"]
+    assert body["message"] == "Could not read this image. Try a standard JPG, PNG, or WebP."
+
+
+@pytest.mark.asyncio
+async def test_analyze_skin_jpeg_filename_with_spaces_accepted():
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+        r = await c.post(
+            "/api/v1/analyze/skin",
+            files={
+                "image": (
+                    "WhatsApp Image 2026-04-28 at 2.03.17 PM.jpeg",
+                    _jpeg_bytes(),
+                    "image/jpeg",
+                )
+            },
+        )
+    assert r.status_code in (200, 422)
+    body = r.json()
+    assert "request_id" in body
+    assert body.get("rejection_type") != "unsupported_file_type"
 
 
 @pytest.mark.asyncio
@@ -227,6 +266,19 @@ async def test_analyze_skin_jpeg_success():
     else:
         assert body.get("success") is False
         assert "image_quality" in body or "reason_codes" in body
+
+
+@pytest.mark.asyncio
+async def test_analyze_skin_jpg_mime_alias_accepted():
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+        r = await c.post(
+            "/api/v1/analyze/skin",
+            files={"image": ("face.jpeg", _jpeg_bytes(), "image/jpg")},
+        )
+    assert r.status_code in (200, 422)
+    body = r.json()
+    assert "request_id" in body
+    assert "disclaimer" in body
 
 
 @pytest.mark.asyncio

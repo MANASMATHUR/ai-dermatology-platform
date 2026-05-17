@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "GlowUp — AI Skincare Platform"
+version = "1.0.0"
+id = "artifacts/glowup"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18970
+
+[services.development]
+run = "pnpm --filter @workspace/glowup run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/glowup", "run", "build" ]
+publicDir = "artifacts/glowup/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18970"
+BASE_PATH = "/"

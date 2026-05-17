@@ -47,6 +47,17 @@ class Settings(BaseSettings):
     MODEL_DIR: str = "models/"
     UPLOAD_DIR: str = "backend/storage/uploads"
 
+    # Product intelligence search provider.
+    # Supported providers: "", "brave", "serpapi", "serper", "tavily". Empty disables online search.
+    SEARCH_API_PROVIDER: str = ""
+    SEARCH_API_KEY: str = ""
+    SEARCH_MAX_RESULTS: int = Field(default=5, ge=1, le=10)
+
+    # Assistant provider. Empty uses deterministic rule-based fallback.
+    ASSISTANT_PROVIDER: str = ""
+    ASSISTANT_API_KEY: str = ""
+    ASSISTANT_MODEL: str = ""
+
     # Skin analysis upload (POST /api/v1/analyze/skin)
     SKIN_ANALYSIS_MAX_UPLOAD_BYTES: int = Field(default=10 * 1024 * 1024, ge=1)
     SKIN_ANALYSIS_MAX_IMAGE_PIXELS: int = Field(
@@ -98,6 +109,15 @@ class Settings(BaseSettings):
                 return []
             return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value
+
+    @field_validator("SEARCH_MAX_RESULTS", mode="before")
+    @classmethod
+    def clamp_search_max_results(cls, value: int | str) -> int:
+        try:
+            parsed = int(value)
+        except (TypeError, ValueError):
+            return 5
+        return max(1, min(parsed, 10))
 
     @model_validator(mode="after")
     def validate_production_secrets(self) -> "Settings":

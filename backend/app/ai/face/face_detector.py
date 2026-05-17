@@ -30,6 +30,14 @@ def _empty_result(
         "side_face_likely": False,
         "error": error,
         "num_faces": int(num_faces),
+        "debug": {
+            "raw_face_count": int(num_faces),
+            "filtered_face_count": 0,
+            "ignored_face_count": int(num_faces),
+            "primary_face_bbox": None,
+            "secondary_face_bboxes": [],
+            "multi_face_decision_reason": error or "no_face",
+        },
     }
 
 
@@ -60,6 +68,305 @@ def _finalize_bbox(
     }
 
 
+def _face_box_metrics(bbox: list[int], image_width: int, image_height: int) -> dict[str, Any]:
+    x1, y1, x2, y2 = [int(v) for v in bbox]
+    bw = max(0, x2 - x1)
+    bh = max(0, y2 - y1)
+    area = bw * bh
+    image_area = max(1, image_width * image_height)
+    return {
+        "bbox": [x1, y1, x2, y2],
+        "width": bw,
+        "height": bh,
+        "area": area,
+        "area_ratio": area / image_area,
+        "aspect_ratio": bw / max(1, bh),
+        "center_x": (x1 + x2) / 2.0,
+        "center_y": (y1 + y2) / 2.0,
+    }
+
+
+def _bbox_area(bbox: list[int]) -> int:
+    x1, y1, x2, y2 = [int(v) for v in bbox]
+    return max(0, x2 - x1) * max(0, y2 - y1)
+
+
+def _bbox_center(bbox: list[int]) -> tuple[float, float]:
+    x1, y1, x2, y2 = [int(v) for v in bbox]
+    return ((x1 + x2) / 2.0, (y1 + y2) / 2.0)
+
+
+def _bbox_iou(a: list[int], b: list[int]) -> float:
+    ax1, ay1, ax2, ay2 = a
+    bx1, by1, bx2, by2 = b
+    inter_x1 = max(ax1, bx1)
+    inter_y1 = max(ay1, by1)
+    inter_x2 = min(ax2, bx2)
+    inter_y2 = min(ay2, by2)
+    inter_w = max(0, inter_x2 - inter_x1)
+    inter_h = max(0, inter_y2 - inter_y1)
+    inter_area = inter_w * inter_h
+    area_a = max(0, ax2 - ax1) * max(0, ay2 - ay1)
+    area_b = max(0, bx2 - bx1) * max(0, by2 - by1)
+    union = area_a + area_b - inter_area
+    return 0.0 if union <= 0 else inter_area / union
+
+
+def _is_reasonable_face_bbox(bbox: list[int], image_width: int, image_height: int) -> bool:
+    x1, y1, x2, y2 = [int(v) for v in bbox]
+    width = max(0, x2 - x1)
+    height = max(0, y2 - y1)
+    image_area = max(1, image_width * image_height)
+    area_ratio = _bbox_area(bbox) / image_area
+    aspect_ratio = width / max(1, height)
+    if area_ratio < 0.025:
+        return False
+    if width < image_width * 0.12 and height < image_height * 0.12:
+        return False
+    return 0.65 <= aspect_ratio <= 1.55
+
+
+def _filter_haar_face_candidates(
+    faces: np.ndarray,
+    image_width: int,
+    image_height: int,
+) -> dict[str, Any]:
+    raw_count = 0 if faces is None else int(len(faces))
+    bboxes = [
+        _bbox_from_face_rect(int(x), int(y), int(fw), int(fh))
+        for x, y, fw, fh in ([] if faces is None else faces)
+    ]
+    valid = [
+        bbox
+        for bbox in bboxes
+        if _is_reasonable_face_bbox(bbox, image_width, image_height)
+    ]
+    valid.sort(key=_bbox_area, reverse=True)
+
+    primary = valid[0] if valid else None
+    secondary: list[list[int]] = []
+    if primary is not None:
+        primary_area = max(1, _bbox_area(primary))
+        px1, py1, px2, py2 = primary
+        for bbox in valid[1:]:
+            if _bbox_area(bbox) < primary_area * 0.35:
+                continue
+            if _bbox_iou(bbox, primary) >= 0.30:
+                continue
+            center_x, center_y = _bbox_center(bbox)
+            if px1 <= center_x <= px2 and py1 <= center_y <= py2:
+                continue
+            secondary.append(bbox)
+
+    filtered_count = 0 if primary is None else 1 + len(secondary)
+    return {
+        "primary_bbox": primary,
+        "secondary_bboxes": secondary,
+        "raw_face_count": raw_count,
+        "filtered_face_count": filtered_count,
+        "ignored_face_count": max(0, raw_count - filtered_count),
+        "multi_face_decision_reason": "filtered_haar_candidates",
+    }
+
+
+def _center_inside(inner_center_bbox: list[int], outer_bbox: list[int]) -> bool:
+    x1, y1, x2, y2 = inner_center_bbox
+    ox1, oy1, ox2, oy2 = outer_bbox
+    cx = (x1 + x2) / 2.0
+    cy = (y1 + y2) / 2.0
+    return ox1 <= cx <= ox2 and oy1 <= cy <= oy2
+
+
+def _score_face_candidate(candidate: dict[str, Any], image_width: int, image_height: int) -> float:
+    metrics = _face_box_metrics(candidate["bbox"], image_width, image_height)
+    image_cx = image_width / 2.0
+    image_cy = image_height / 2.0
+    center_distance = (
+        ((metrics["center_x"] - image_cx) / max(1, image_width)) ** 2
+        + ((metrics["center_y"] - image_cy) / max(1, image_height)) ** 2
+    ) ** 0.5
+    confidence = float(candidate.get("confidence") or 0.0)
+    return (
+        confidence * 0.45
+        + min(metrics["area_ratio"] / 0.25, 1.0) * 0.35
+        + max(0.0, 1.0 - center_distance * 2.0) * 0.20
+    )
+
+
+def _passes_primary_shape(
+    candidate: dict[str, Any],
+    image_width: int,
+    image_height: int,
+    *,
+    require_strong_fallback_confidence: bool,
+) -> bool:
+    metrics = _face_box_metrics(candidate["bbox"], image_width, image_height)
+    confidence = float(candidate.get("confidence") or 0.0)
+    method = str(candidate.get("method") or "")
+    is_fallback = method.startswith("opencv_haar")
+    if is_fallback and require_strong_fallback_confidence and confidence < 0.55:
+        return False
+    if confidence < 0.30:
+        return False
+    if metrics["area_ratio"] < 0.025:
+        return False
+    if metrics["width"] < image_width * 0.12 and metrics["height"] < image_height * 0.12:
+        return False
+    return 0.65 <= metrics["aspect_ratio"] <= 1.55
+
+
+def _resolve_face_candidates(
+    candidates: list[dict[str, Any]],
+    image_width: int,
+    image_height: int,
+    *,
+    method: str,
+) -> dict[str, Any]:
+    raw_count = len(candidates)
+    debug: dict[str, Any] = {
+        "raw_face_count": raw_count,
+        "filtered_face_count": 0,
+        "ignored_face_count": raw_count,
+        "primary_face_bbox": None,
+        "secondary_face_bboxes": [],
+        "multi_face_decision_reason": "no_raw_faces",
+    }
+    if not candidates:
+        return {**_empty_result(method=method, error="no_face", num_faces=0), "debug": debug}
+
+    strong_primary = [
+        c
+        for c in candidates
+        if _passes_primary_shape(
+            c,
+            image_width,
+            image_height,
+            require_strong_fallback_confidence=True,
+        )
+    ]
+    weak_primary_fallback_used = False
+    primary_pool = strong_primary
+    if not primary_pool:
+        primary_pool = [
+            c
+            for c in candidates
+            if _passes_primary_shape(
+                c,
+                image_width,
+                image_height,
+                require_strong_fallback_confidence=False,
+            )
+        ]
+        weak_primary_fallback_used = bool(primary_pool)
+    if not primary_pool:
+        debug["multi_face_decision_reason"] = "all_detections_filtered"
+        return {
+            **_empty_result(method=method, error="no_valid_face", num_faces=0, confidence=0.0),
+            "candidates": candidates,
+            "valid_candidates": [],
+            "debug": debug,
+        }
+
+    scored = sorted(
+        (
+            {
+                **candidate,
+                "score": round(_score_face_candidate(candidate, image_width, image_height), 5),
+                **{
+                    k: round(float(v), 5) if isinstance(v, float) else v
+                    for k, v in _face_box_metrics(candidate["bbox"], image_width, image_height).items()
+                    if k not in {"bbox"}
+                },
+            }
+            for candidate in primary_pool
+        ),
+        key=lambda c: (float(c["area"]), float(c["score"])),
+        reverse=True,
+    )
+    primary = scored[0]
+    primary_bbox = primary["bbox"]
+    primary_area = float(primary["area"])
+    primary_method = str(primary.get("method") or method)
+
+    secondary: list[dict[str, Any]] = []
+    for candidate in candidates:
+        if candidate["bbox"] == primary_bbox:
+            continue
+        metrics = _face_box_metrics(candidate["bbox"], image_width, image_height)
+        confidence = float(candidate.get("confidence") or 0.0)
+        if confidence < 0.60:
+            continue
+        if metrics["area"] < primary_area * 0.35:
+            continue
+        if not (0.65 <= metrics["aspect_ratio"] <= 1.55):
+            continue
+        if metrics["area_ratio"] < 0.025:
+            continue
+        if metrics["width"] < image_width * 0.12 and metrics["height"] < image_height * 0.12:
+            continue
+        if _bbox_iou(candidate["bbox"], primary_bbox) >= 0.30:
+            continue
+        if _center_inside(candidate["bbox"], primary_bbox):
+            continue
+        secondary.append({**candidate, **metrics})
+
+    multi_face = len(secondary) > 0
+    warnings: list[str] = []
+    if raw_count > 1 and not multi_face:
+        warnings.append("possible_extra_face_ignored")
+    if weak_primary_fallback_used and primary_method.startswith("opencv_haar"):
+        warnings.append("weak_haar_primary_used")
+
+    filtered_count = 1 + len(secondary)
+    debug.update(
+        {
+            "filtered_face_count": filtered_count,
+            "ignored_face_count": max(0, raw_count - filtered_count),
+            "primary_face_bbox": [int(v) for v in primary_bbox],
+            "secondary_face_bboxes": [[int(v) for v in c["bbox"]] for c in secondary],
+            "multi_face_decision_reason": (
+                "strong_separate_secondary_faces"
+                if multi_face
+                else "single_primary_after_filtering"
+            ),
+        }
+    )
+    if warnings:
+        debug["warnings"] = warnings
+
+    result = _finalize_bbox(
+        primary_bbox,
+        confidence=float(primary.get("confidence") or 0.0),
+        method=primary_method,
+        num_faces=filtered_count,
+    )
+    result["multi_face"] = multi_face
+    result["num_faces"] = filtered_count
+    result["candidates"] = candidates
+    result["valid_candidates"] = [
+        {
+            "bbox": [int(v) for v in primary_bbox],
+            "confidence": float(primary.get("confidence") or 0.0),
+            "method": primary_method,
+            "score": primary.get("score"),
+            "area_ratio": primary.get("area_ratio"),
+            "aspect_ratio": primary.get("aspect_ratio"),
+        },
+        *[
+            {
+                "bbox": [int(v) for v in c["bbox"]],
+                "confidence": float(c.get("confidence") or 0.0),
+                "method": str(c.get("method") or method),
+                "area_ratio": round(float(c["area_ratio"]), 5),
+                "aspect_ratio": round(float(c["aspect_ratio"]), 3),
+            }
+            for c in secondary
+        ],
+    ]
+    result["debug"] = debug
+    return result
+
+
 def _try_mediapipe_face_detection(rgb: np.ndarray, w: int, h: int) -> dict[str, Any] | None:
     import mediapipe as mp
 
@@ -72,21 +379,19 @@ def _try_mediapipe_face_detection(rgb: np.ndarray, w: int, h: int) -> dict[str, 
         dets = res.detections or []
         if not dets:
             continue
-        scored: list[tuple[list[int], float, float, int]] = []
+        candidates: list[dict[str, Any]] = []
         for d in dets:
             bb = d.location_data.relative_bounding_box
             x1 = max(0, int(bb.xmin * w))
             y1 = max(0, int(bb.ymin * h))
             x2 = min(w, int((bb.xmin + bb.width) * w))
             y2 = min(h, int((bb.ymin + bb.height) * h))
-            area = float(max(0, x2 - x1) * max(0, y2 - y1))
             conf = float(d.score[0]) if d.score is not None else 0.0
-            scored.append(([x1, y1, x2, y2], area, conf, len(dets)))
-        scored.sort(key=lambda t: t[1], reverse=True)
-        bbox, _area, conf, n = scored[0]
-        if bbox[2] <= bbox[0] or bbox[3] <= bbox[1]:
-            continue
-        return _finalize_bbox(bbox, confidence=conf, method="mediapipe_face_detection", num_faces=n)
+            if x2 <= x1 or y2 <= y1:
+                continue
+            candidates.append({"bbox": [x1, y1, x2, y2], "confidence": conf, "method": "mediapipe_face_detection"})
+        if candidates:
+            return _resolve_face_candidates(candidates, w, h, method="mediapipe_face_detection")
     return None
 
 
@@ -97,9 +402,7 @@ def _try_mediapipe_facemesh_bbox(rgb: np.ndarray, w: int, h: int) -> dict[str, A
         res = mesh.process(rgb)
     if not res.multi_face_landmarks:
         return None
-    nfaces = len(res.multi_face_landmarks)
-    best_bbox: list[int] | None = None
-    best_area = 0.0
+    candidates: list[dict[str, Any]] = []
     for face_lm in res.multi_face_landmarks:
         xs = [p.x * w for p in face_lm.landmark]
         ys = [p.y * h for p in face_lm.landmark]
@@ -110,14 +413,11 @@ def _try_mediapipe_facemesh_bbox(rgb: np.ndarray, w: int, h: int) -> dict[str, A
         y2 = min(h, int(max(ys) + pad_y))
         if x2 <= x1 or y2 <= y1:
             continue
-        area = float((x2 - x1) * (y2 - y1))
-        if area > best_area:
-            best_area = area
-            best_bbox = [x1, y1, x2, y2]
-    if best_bbox is None:
+        candidates.append({"bbox": [x1, y1, x2, y2], "confidence": 0.52, "method": "mediapipe_facemesh"})
+    if not candidates:
         return None
     # Face mesh does not expose a single confidence; use a conservative proxy.
-    return _finalize_bbox(best_bbox, confidence=0.52, method="mediapipe_facemesh", num_faces=nfaces)
+    return _resolve_face_candidates(candidates, w, h, method="mediapipe_facemesh")
 
 
 def _canonical_frontal_haar_path() -> str | None:
@@ -154,9 +454,9 @@ def _load_cascade(xml_path: str) -> cv2.CascadeClassifier | None:
     return None if cc.empty() else cc
 
 
-def _detect_multiscale_largest(
+def _detect_multiscale_boxes(
     gray: np.ndarray, cascade: cv2.CascadeClassifier, *, min_w: int = 20, min_h: int = 20
-) -> tuple[np.ndarray | None, int]:
+) -> np.ndarray | None:
     gh, gw = gray.shape[:2]
     min_side = max(12, min(min_w, gw // 8, gh // 8))
     faces = cascade.detectMultiScale(
@@ -166,9 +466,8 @@ def _detect_multiscale_largest(
         minSize=(int(min_side), int(min_side)),
     )
     if faces is None or len(faces) == 0:
-        return None, 0
-    x, y, fw, fh = max(faces, key=lambda f: float(f[2] * f[3]))
-    return np.array([[x, y, fw, fh]], dtype=faces.dtype), int(len(faces))
+        return None
+    return faces
 
 
 def _bbox_from_face_rect(x: int, y: int, fw: int, fh: int) -> list[int]:
@@ -197,14 +496,16 @@ def _run_haar_fallback(image_bgr: np.ndarray, diag: dict[str, Any]) -> dict[str,
     n_faces = 0
 
     if frontal is not None:
-        faces_arr, n_faces = _detect_multiscale_largest(gray, frontal)
+        faces_arr = _detect_multiscale_boxes(gray, frontal)
+        n_faces = 0 if faces_arr is None else int(len(faces_arr))
         diag["haar_num_faces"] = n_faces
 
     if (faces_arr is None or n_faces == 0) and profile_xml:
         profile = _load_cascade(profile_xml)
         diag["profile_haar_used"] = True
         if profile is not None:
-            faces_arr, n_pf = _detect_multiscale_largest(gray, profile)
+            faces_arr = _detect_multiscale_boxes(gray, profile)
+            n_pf = 0 if faces_arr is None else int(len(faces_arr))
             diag["profile_haar_num_faces"] = n_pf
             if n_pf > 0 and faces_arr is not None:
                 n_faces = n_pf
@@ -212,9 +513,45 @@ def _run_haar_fallback(image_bgr: np.ndarray, diag: dict[str, Any]) -> dict[str,
     if faces_arr is None or n_faces == 0:
         return None
 
-    x, y, fw, fh = int(faces_arr[0][0]), int(faces_arr[0][1]), int(faces_arr[0][2]), int(faces_arr[0][3])
-    bbox = _bbox_from_face_rect(x, y, fw, fh)
-    return _finalize_bbox(bbox, confidence=0.46, method="opencv_haar", num_faces=n_faces)
+    filtered = _filter_haar_face_candidates(
+        faces_arr,
+        image_width=image_bgr.shape[1],
+        image_height=image_bgr.shape[0],
+    )
+    primary_bbox = filtered["primary_bbox"]
+    if primary_bbox is None:
+        return {
+            **_empty_result(method="opencv_haar_filtered", error="no_valid_face", num_faces=0),
+            "debug": {
+                "raw_face_count": filtered["raw_face_count"],
+                "filtered_face_count": 0,
+                "ignored_face_count": filtered["ignored_face_count"],
+                "primary_face_bbox": None,
+                "secondary_face_bboxes": [],
+                "multi_face_decision_reason": "filtered_haar_candidates",
+            },
+        }
+
+    final_n_faces = int(filtered["filtered_face_count"])
+    result = _finalize_bbox(
+        primary_bbox,
+        confidence=0.46,
+        method="opencv_haar_filtered",
+        num_faces=final_n_faces,
+    )
+    result["debug"] = {
+        "raw_face_count": filtered["raw_face_count"],
+        "filtered_face_count": final_n_faces,
+        "ignored_face_count": filtered["ignored_face_count"],
+        "primary_face_bbox": [int(v) for v in primary_bbox],
+        "secondary_face_bboxes": [
+            [int(v) for v in bbox] for bbox in filtered["secondary_bboxes"]
+        ],
+        "multi_face_decision_reason": "filtered_haar_candidates",
+    }
+    if filtered["raw_face_count"] > final_n_faces:
+        result["debug"]["warnings"] = ["possible_extra_face_ignored"]
+    return result
 
 
 def _detect_face_bbox_impl(

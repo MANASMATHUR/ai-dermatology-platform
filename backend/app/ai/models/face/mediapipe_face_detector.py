@@ -31,4 +31,5 @@ class MediaPipeFaceDetector:
             "side_face_likely": bool(result.get("side_face_likely")),
             "error": result.get("error"),
             "valid_candidates": result.get("valid_candidates", []),
+            "debug": result.get("debug"),
         }

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+    <title>GlowUp — AI Skincare Analysis &amp; Personalized Routine Platform</title>
+    <meta name="description" content="GlowUp uses AI-powered skin analysis to help you understand your skin, find products that actually work for your profile, and build a personalized skincare routine. Not a medical diagnosis." />
+    <meta name="keywords" content="AI skincare analysis, skin scan, product ingredient checker, personalized skincare routine, acne product analyzer, skincare ingredient analysis" />
+    <meta name="author" content="GlowUp" />
+    <meta name="theme-color" content="#c27754" />
+
+    <link rel="canonical" href="https://glowup.app/" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GlowUp" />
+    <meta property="og:title" content="GlowUp — AI Skincare Analysis &amp; Personalized Routine Platform" />
+    <meta property="og:description" content="Understand your skin with AI-powered analysis. Get personalized product matches and skincare routines. AI-estimated guidance — not a medical diagnosis." />
+    <meta property="og:image" content="/opengraph.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="GlowUp AI Skincare Platform — skin score dashboard showing analysis results" />
+    <meta property="og:url" content="https://glowup.app/" />
+    <meta property="og:locale" content="en_US" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@glowupapp" />
+    <meta name="twitter:title" content="GlowUp — AI Skincare Analysis Platform" />
+    <meta name="twitter:description" content="AI-powered skin analysis, product ingredient checker, and personalized skincare routines. Not a medical diagnosis." />
+    <meta name="twitter:image" content="/opengraph.jpg" />
+    <meta name="twitter:image:alt" content="GlowUp AI Skincare Platform" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://glowup.app/#organization",
+          "name": "GlowUp",
+          "url": "https://glowup.app",
+          "description": "GlowUp is an AI skincare analysis platform providing personalized skincare guidance. Our services are not a substitute for professional medical advice.",
+          "sameAs": []
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://glowup.app/#website",
+          "url": "https://glowup.app",
+          "name": "GlowUp",
+          "description": "AI-powered skincare analysis and personalized routine platform",
+          "publisher": { "@id": "https://glowup.app/#organization" },
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": { "@type": "EntryPoint", "urlTemplate": "https://glowup.app/products?q={search_term_string}" },
+            "query-input": "required name=search_term_string"
+          }
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://glowup.app/#app",
+          "name": "GlowUp",
+          "operatingSystem": "Web",
+          "applicationCategory": "HealthApplication",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "description": "AI-estimated skincare analysis platform. Scan your skin, analyze ingredients, and build personalized routines. Not a medical device.",
+          "url": "https://glowup.app"
+        }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-foreground focus:rounded-lg focus:font-medium">
+      Skip to main content
+    </a>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

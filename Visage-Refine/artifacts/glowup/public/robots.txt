@@ -1,0 +1,27 @@
+User-agent: *
+
+Allow: /
+Allow: /products
+Allow: /products/analyze
+Allow: /ingredients
+Allow: /dermatologists
+
+Disallow: /dashboard
+Disallow: /scan
+Disallow: /scan/report
+Disallow: /routine
+Disallow: /routine/conflicts
+Disallow: /progress
+Disallow: /assistant
+Disallow: /community
+Disallow: /profile
+Disallow: /settings
+Disallow: /shelf
+Disallow: /onboarding
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+Disallow: /api/
+Disallow: /admin/
+
+Sitemap: https://glowup.app/sitemap.xml

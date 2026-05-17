@@ -90,5 +90,6 @@ def evaluate_image_quality(image_bgr: np.ndarray, face_detection: dict | None = 
             "confidence": face_conf,
             "method": face_method,
             "error": face_err,
+            "debug": face_detection.get("debug"),
         },
     }

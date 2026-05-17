@@ -27,6 +27,7 @@ from backend.app.ai.models.face.mediapipe_face_detector import MediaPipeFaceDete
 from backend.app.ai.models.face.mediapipe_face_mesh import MediaPipeFaceMesh
 from backend.app.ai.pipelines.full_segmentation_pipeline import FullSegmentationPipeline
 from backend.app.ai.quality.image_quality import evaluate_image_quality
+from backend.app.ai.recommendations import SkincareRecommender
 from backend.app.ai.utils.json_utils import json_safe
 from backend.app.ai.utils.logging import get_ai_logger
 
@@ -64,6 +65,7 @@ class SkinScanPipeline:
         self.tone = SkinToneClassifier()
         self.skin_type = SkinTypeLightGBM()
         self.routine_ranker = RoutineRanker()
+        self.skincare_recommender = SkincareRecommender()
 
     def analyze(
         self,
@@ -88,6 +90,7 @@ class SkinScanPipeline:
                 "multi_face": face.get("multi_face"),
                 "side_face_likely": face.get("side_face_likely"),
                 "error": face.get("error"),
+                "debug": face.get("debug"),
             },
         )
         if meta.get("allow_no_face") and quality.get("level") == "fail":
@@ -145,9 +148,20 @@ class SkinScanPipeline:
             "skin_type_report": skin_type_report,
         }
         reports = self._finalize_report_sections(reports)
-        routine = self.routine_ranker.rank(reports)
+        ranked_routine = self.routine_ranker.rank(reports)
         masks = self._collect_mask_urls(segmentation, reports)
         heatmaps = self._collect_heatmap_urls(reports)
+        analysis = self._analysis_summary(reports, quality)
+        overall_score = self._overall_score(analysis)
+        overall_label = self._overall_label(overall_score)
+        overall_summary = self._overall_summary(analysis, overall_score)
+        recommendation_payload = self._recommendation_payload(
+            analysis=analysis,
+            quality=quality,
+            face=face,
+            metadata=meta,
+        )
+        recommendation_payload["recommendations"] = self._direct_recommendations(analysis, recommendation_payload.get("recommendations", []))
         facial_regions = {
             name: {"mask_url": segmentation["mask_urls"].get(f"{name}_mask"), "shape": list(mask.shape)}
             for name, mask in region_masks.items()
@@ -157,14 +171,30 @@ class SkinScanPipeline:
             "success": True,
             "scan_id": sid,
             "request_id": request_id,
-            "status": self._overall_status(reports, segmentation),
+            "status": "success",
+            "scan_type": str(meta.get("scan_type") or "single_photo"),
+            "report_status": self._overall_status(reports, segmentation),
+            "summary": overall_summary,
+            "overall_score": overall_score,
+            "overall_label": overall_label,
+            "analysis": analysis,
             "image_quality": quality,
             "face_detection": face,
             "skin_mask_quality": segmentation["skin_mask_quality"],
             "facial_regions": facial_regions,
             **reports,
-            "recommended_next_steps": routine,
-            "disclaimer": DISCLAIMER,
+            "recommended_next_steps": ranked_routine,
+            "recommendations": recommendation_payload.get("recommendations", []),
+            "routine": recommendation_payload.get("routine", {"morning": [], "night": [], "weekly": []}),
+            "ingredient_guidance": recommendation_payload.get("ingredient_guidance", {}),
+            "recommendation_status": recommendation_payload.get("recommendation_status", "failed"),
+            **(
+                {"recommendation_error": recommendation_payload["recommendation_error"]}
+                if recommendation_payload.get("recommendation_error")
+                else {}
+            ),
+            "recommendation_disclaimer": recommendation_payload.get("disclaimer"),
+            "disclaimer": "AI-estimated visual indicators only. Not a medical diagnosis.",
             "masks": masks,
             "heatmaps": heatmaps,
             "module_status": self._module_status(reports, segmentation),
@@ -187,15 +217,23 @@ class SkinScanPipeline:
                     "method": "classical_cv_fallback" if (acne_report.get("model_status") or {}).get("status") == "model_not_available" else acne_report.get("method"),
                     "model_status": self._legacy_model_status((acne_report.get("model_status") or {}).get("status")),
                 },
+                "acne_analysis": analysis["acne"],
                 "pigmentation": {
                     **reports["pigmentation_report"],
                     "method": "classical_cv_fallback"
                     if (reports["pigmentation_report"].get("model_status") or {}).get("status") == "model_not_available"
                     else reports["pigmentation_report"].get("method"),
                 },
+                "pigmentation_analysis": analysis["pigmentation"],
+                "oiliness": analysis["oiliness"],
+                "dryness": analysis["dryness"],
+                "redness": analysis["redness"],
+                "pores": analysis["pores"],
                 "aging": reports["wrinkle_report"],
+                "aging_analysis": analysis["aging"],
                 "skin_tone": {**skin_tone_report, "method": "classical_cv_fallback"},
-                "summary": self._summary(reports),
+                "skin_tone_analysis": analysis["skin_tone"],
+                "structured_summary": self._summary(reports),
                 "assets": {
                     "skin_mask_url": masks.get("skin_mask"),
                     "acne_heatmap_url": heatmaps.get("acne_heatmap"),
@@ -239,12 +277,18 @@ class SkinScanPipeline:
 
     @staticmethod
     def _collect_mask_urls(segmentation: dict[str, Any], reports: dict[str, Any]) -> dict[str, Any]:
-        masks = dict(segmentation["mask_urls"])
-        masks["exclusion_masks"] = dict(segmentation["exclusion_mask_urls"])
+        masks = {
+            key: SkinScanPipeline._public_storage_url(value)
+            for key, value in dict(segmentation["mask_urls"]).items()
+        }
+        masks["exclusion_masks"] = {
+            key: SkinScanPipeline._public_storage_url(value)
+            for key, value in dict(segmentation["exclusion_mask_urls"]).items()
+        }
         for key, report in reports.items():
             if isinstance(report, dict) and report.get("mask_url"):
                 name = key.removesuffix("_report")
-                masks[f"{name}_mask"] = report["mask_url"]
+                masks[f"{name}_mask"] = SkinScanPipeline._public_storage_url(report["mask_url"])
         return masks
 
     @staticmethod
@@ -253,8 +297,395 @@ class SkinScanPipeline:
         for key, report in reports.items():
             if isinstance(report, dict) and report.get("heatmap_url"):
                 name = key.removesuffix("_report")
-                out[f"{name}_heatmap"] = report["heatmap_url"]
+                public_url = SkinScanPipeline._public_storage_url(report["heatmap_url"])
+                if public_url:
+                    out[f"{name}_heatmap"] = public_url
         return out
+
+    @staticmethod
+    def _public_storage_url(value: Any) -> str | None:
+        if not isinstance(value, str) or not value:
+            return None
+        if value.startswith("/backend/storage/"):
+            return value.replace("/backend/storage/", "/storage/", 1)
+        return value
+
+    @classmethod
+    def _analysis_summary(cls, reports: dict[str, Any], quality: dict[str, Any] | None = None) -> dict[str, Any]:
+        return {
+            "acne": cls._analysis_section("acne", reports.get("acne_report")),
+            "pigmentation": cls._analysis_section("pigmentation", reports.get("pigmentation_report")),
+            "oiliness": cls._analysis_section("oiliness", reports.get("oiliness_report")),
+            "dryness": cls._analysis_section("dryness", reports.get("dryness_report")),
+            "redness": cls._analysis_section("redness", reports.get("redness_report")),
+            "pores": cls._analysis_section("pores", reports.get("pore_report")),
+            "aging": cls._analysis_section("aging", reports.get("wrinkle_report")),
+            "skin_tone": cls._analysis_section("skin_tone", reports.get("skin_tone_report")),
+            "image_quality": cls._analysis_section("image_quality", quality or {}),
+        }
+
+    @classmethod
+    def _analysis_section(cls, key: str, raw: Any) -> dict[str, Any]:
+        report = raw if isinstance(raw, dict) else {}
+        score = cls._section_score(key, report)
+        confidence = cls._section_confidence(key, report)
+        if key == "aging" and score is not None:
+            method = str(report.get("method") or report.get("status") or "")
+            if "opencv" in method and confidence < 0.65:
+                score = min(score, 65.0)
+            if not report.get("region_scores"):
+                score = min(score, 55.0)
+        severity = cls._severity_from_score(score)
+        status = cls._normalized_status(report, score)
+        if key == "skin_tone":
+            details = cls._section_details(key, report)
+            return {
+                "status": status,
+                "score": None,
+                "ita": report.get("ita"),
+                "monk_tone_estimate": report.get("monk_tone_estimate"),
+                "fitzpatrick_estimate": report.get("fitzpatrick_estimate"),
+                "confidence": confidence,
+                "method": cls._section_method(key, report),
+                "summary": cls._section_summary(key, report, score),
+                "regions": report.get("region_scores") or {},
+                "details": details,
+                "debug": details,
+            }
+        details = cls._section_details(key, report)
+        return {
+            "status": status,
+            "score": score,
+            "severity": severity,
+            "confidence": confidence,
+            "method": cls._section_method(key, report),
+            "summary": cls._section_summary(key, report, score),
+            "lesion_count_estimate": report.get("lesion_count_estimate") if key == "acne" else None,
+            "regions": report.get("regions") or report.get("region_scores") or {},
+            "details": details,
+            "debug": details,
+        }
+
+    @staticmethod
+    def _section_score(key: str, report: dict[str, Any]) -> float | None:
+        if key == "acne":
+            if report.get("score") is not None:
+                raw_score = report.get("score")
+            elif report.get("lesion_like_count") is not None:
+                count = int(report.get("lesion_like_count") or 0)
+                raw_score = min(100.0, count * 8.0)
+            elif report.get("status") == "model_not_available":
+                return None
+            else:
+                raw_score = 0
+        elif key == "pigmentation":
+            raw_score = report.get("score")
+            if raw_score is None:
+                raw_score = report.get("affected_area_ratio")
+                if raw_score is not None:
+                    raw_score = min(100.0, float(raw_score) * 360.0)
+        elif key == "oiliness":
+            raw_score = report.get("score")
+            if raw_score is None:
+                raw_score = report.get("shine_area_ratio")
+                if raw_score is not None:
+                    raw_score = min(100.0, float(raw_score) * 520.0)
+        elif key == "dryness":
+            raw_score = report.get("score")
+            if raw_score is None:
+                raw_score = report.get("roughness_area_ratio")
+                if raw_score is not None:
+                    raw_score = min(100.0, float(raw_score) * 430.0)
+        elif key == "redness":
+            raw_score = report.get("score")
+            if raw_score is None:
+                raw_score = report.get("redness_area_ratio")
+                if raw_score is not None:
+                    raw_score = min(100.0, float(raw_score) * 420.0)
+        elif key == "pores":
+            raw_score = report.get("score")
+            if raw_score is None:
+                raw_score = report.get("visibility_area_ratio")
+                if raw_score is not None:
+                    raw_score = min(100.0, float(raw_score) * 390.0)
+        elif key == "aging":
+            raw_score = report.get("score")
+            if raw_score is None:
+                raw_score = report.get("line_density")
+                if raw_score is not None:
+                    raw_score = min(100.0, float(raw_score) * 520.0)
+            if raw_score is None:
+                raw_score = report.get("roughness_score")
+        elif key == "skin_tone":
+            return None
+        elif key == "image_quality":
+            scores = report.get("scores") if isinstance(report.get("scores"), dict) else {}
+            raw_score = scores.get("blur_0_100") or report.get("quality_score") or (100 if report.get("passed") else 35)
+        else:
+            raw_score = report.get("score") or report.get("confidence")
+        if raw_score is None:
+            return None
+        try:
+            value = float(raw_score)
+        except (TypeError, ValueError):
+            return None
+        if 0.0 <= value <= 1.0:
+            value *= 100.0
+        return round(max(0.0, min(100.0, value)), 2)
+
+    @staticmethod
+    def _section_confidence(key: str, report: dict[str, Any]) -> float:
+        raw = report.get("confidence")
+        if raw is None:
+            if key == "acne" and report.get("score") == 0:
+                return 0.85
+            if key == "image_quality":
+                return 0.9 if report.get("passed") else 0.45
+            return 0.5
+        try:
+            value = float(raw)
+        except (TypeError, ValueError):
+            return 0.5
+        if value > 1.0:
+            value /= 100.0
+        return round(max(0.0, min(1.0, value)), 4)
+
+    @staticmethod
+    def _severity_from_score(score: float | None) -> str:
+        if score is None:
+            return "not_available"
+        if score <= 10:
+            return "none"
+        if score <= 35:
+            return "mild"
+        if score <= 65:
+            return "moderate"
+        return "high"
+
+    @staticmethod
+    def _normalized_status(report: dict[str, Any], score: float | None) -> str:
+        raw_status = str(report.get("status") or "")
+        if raw_status in {"failed", "error", "insufficient_skin_area"}:
+            return "failed" if raw_status != "insufficient_skin_area" else "not_available"
+        if raw_status == "model_not_available" and score is None:
+            return "not_available"
+        return "success" if score is not None or report else "not_available"
+
+    @staticmethod
+    def _section_method(key: str, report: dict[str, Any]) -> str:
+        method = str(report.get("method") or report.get("status") or "not_available")
+        if key == "pigmentation" and "unet" in method.lower():
+            model_status = report.get("model_status") if isinstance(report.get("model_status"), dict) else {}
+            if model_status.get("status") == "model_not_available":
+                return "heuristic_lab_analysis"
+        if key in {"oiliness", "redness"} and method == "not_available":
+            return "heuristic_hsv_lab_analysis"
+        if key in {"dryness", "pores", "aging"} and method == "not_available":
+            return "opencv_texture_analysis"
+        return method
+
+    @staticmethod
+    def _section_summary(key: str, report: dict[str, Any], score: float | None) -> str:
+        existing = report.get("summary") or report.get("explanation") or report.get("message")
+        if isinstance(existing, str) and existing.strip():
+            return existing.strip()
+        status = str(report.get("status") or "")
+        method = str(report.get("method") or "heuristic analysis")
+        if key == "acne":
+            count = int(report.get("lesion_count_estimate") or report.get("lesion_like_count") or report.get("lesion_count") or 0)
+            if score is None:
+                return (
+                    "Acne-like visual indicators were not available because the acne detector could not run "
+                    "and no reliable fallback region was available."
+                )
+            if score <= 10:
+                return "No strong acne-like visual indicators detected."
+            return f"{SkinScanPipeline._severity_from_score(score).title()} acne-like visual indicators detected from {count} spot-like regions."
+        if key == "skin_tone":
+            fitz = report.get("fitzpatrick_estimate")
+            undertone = report.get("undertone")
+            if fitz and undertone:
+                return (
+                    f"Backend returned a calibrated color estimate: Fitzpatrick range {fitz}, "
+                    f"{undertone} undertone. This is a visual estimate, not a medical diagnosis."
+                )
+            return "Backend returned a calibrated color estimate. This is a visual estimate, not a medical diagnosis."
+        if key == "pigmentation":
+            if score is not None:
+                return f"{SkinScanPipeline._severity_from_score(score).title()} pigmentation/PIH-like contrast estimated from clean skin regions."
+            return (
+                "Pigmentation-like visual indicators were estimated using LAB color analysis "
+                "and available segmentation heuristics; this is not a medical diagnosis."
+            )
+        if key == "oiliness":
+            return f"{SkinScanPipeline._severity_from_score(score).title()} oiliness-like shine estimated around visible facial skin regions."
+        if key == "dryness":
+            return f"{SkinScanPipeline._severity_from_score(score).title()} dryness/barrier-like texture estimated from visible facial skin regions."
+        if key == "redness":
+            return f"{SkinScanPipeline._severity_from_score(score).title()} redness-like color excess estimated from visible facial skin regions."
+        if key == "pores":
+            return f"{SkinScanPipeline._severity_from_score(score).title()} pore/texture visibility estimated from cheek and nose skin texture."
+        if key == "aging":
+            if score is not None:
+                return f"{SkinScanPipeline._severity_from_score(score).title()} fine-line/texture indicators estimated from valid facial skin regions."
+            return (
+                "Fine-line and wrinkle-like visual indicators were estimated using OpenCV line "
+                "and texture analysis; this is not a medical diagnosis."
+            )
+        return f"Backend completed {key} analysis with status {status or 'unknown'}."
+
+    @staticmethod
+    def _section_details(key: str, report: dict[str, Any]) -> dict[str, Any]:
+        detail_keys = {
+            "acne": ("detections", "lesion_like_count", "lesion_count_estimate", "regions", "model_status", "refinement_status"),
+            "pigmentation": ("affected_area_ratio", "region_scores", "model_status"),
+            "oiliness": ("shine_area_ratio", "region_scores"),
+            "dryness": ("roughness_area_ratio", "region_scores"),
+            "redness": ("redness_area_ratio", "region_scores"),
+            "pores": ("visibility_area_ratio", "region_scores"),
+            "aging": ("affected_area_ratio", "line_density", "region_scores", "model_status"),
+            "skin_tone": ("ita", "monk_tone_estimate", "fitzpatrick_estimate", "undertone", "features"),
+            "image_quality": ("scores", "reason_codes", "warnings"),
+        }.get(key, ())
+        return {name: report.get(name) for name in detail_keys if name in report}
+
+    @staticmethod
+    def _overall_score(analysis: dict[str, Any]) -> float | None:
+        weights = {
+            "acne": 0.20,
+            "pigmentation": 0.18,
+            "redness": 0.14,
+            "dryness": 0.12,
+            "oiliness": 0.12,
+            "pores": 0.10,
+            "aging": 0.10,
+            "image_quality": 0.04,
+        }
+        total = 0.0
+        used_weight = 0.0
+        for key, weight in weights.items():
+            section = analysis.get(key)
+            if not isinstance(section, dict) or not isinstance(section.get("score"), int | float):
+                continue
+            severity_score = float(section["score"])
+            contribution = severity_score if key == "image_quality" else 100.0 - severity_score
+            total += contribution * weight
+            used_weight += weight
+        if used_weight <= 0:
+            return None
+        return round(total / used_weight, 2)
+
+    @staticmethod
+    def _overall_label(overall_score: float | None) -> str:
+        if overall_score is None:
+            return "Not available"
+        if overall_score >= 90:
+            return "Excellent"
+        if overall_score >= 75:
+            return "Good"
+        if overall_score >= 55:
+            return "Moderate"
+        if overall_score >= 35:
+            return "Needs Attention"
+        return "Poor"
+
+    @staticmethod
+    def _overall_summary(analysis: dict[str, Any], overall_score: float | None) -> str:
+        completed = [
+            name
+            for name, section in analysis.items()
+            if isinstance(section, dict) and section.get("status") not in {None, "not_available"}
+        ]
+        score_text = "No overall numeric score was produced." if overall_score is None else f"Overall visual-indicator score is {overall_score}."
+        return (
+            f"{score_text} Completed sections: {', '.join(completed) if completed else 'none'}. "
+            "All outputs are AI-estimated visual indicators only and not a medical diagnosis."
+        )
+
+    def _recommendation_payload(
+        self,
+        *,
+        analysis: dict[str, Any],
+        quality: dict[str, Any],
+        face: dict[str, Any],
+        metadata: dict[str, Any],
+    ) -> dict[str, Any]:
+        try:
+            return self.skincare_recommender.recommend(
+                {
+                    "acne": analysis.get("acne", {}),
+                    "pigmentation": analysis.get("pigmentation", {}),
+                    "aging": analysis.get("aging", {}),
+                    "skin_tone": analysis.get("skin_tone", {}),
+                    "image_quality": quality,
+                    "face": face,
+                    "user_profile": metadata.get("user_profile") or metadata.get("profile"),
+                    "climate": metadata.get("climate") or metadata.get("location_climate") or "Indian climate",
+                }
+            )
+        except Exception:
+            logger.exception("skincare_recommendation_failed")
+            return {
+                "recommendation_status": "failed",
+                "recommendations": [],
+                "routine": {"morning": [], "night": [], "weekly": []},
+                "ingredient_guidance": {"helpful": [], "use_with_caution": [], "avoid_for_now": []},
+                "recommendation_error": "recommendation_generation_failed",
+                "disclaimer": "AI-estimated skincare guidance only. Not a medical diagnosis.",
+            }
+
+    @staticmethod
+    def _direct_recommendations(analysis: dict[str, Any], existing: Any) -> list[Any]:
+        out: list[Any] = []
+        existing_titles: set[str] = set()
+        if isinstance(existing, list):
+            for item in existing:
+                if isinstance(item, dict):
+                    out.append(item)
+                    title = str(item.get("title") or "").strip().lower()
+                    if title:
+                        existing_titles.add(title)
+                elif str(item).strip():
+                    out.append(SkinScanPipeline._recommendation_card("general", str(item).strip(), str(item).strip(), priority="medium"))
+
+        def score(name: str) -> float:
+            section = analysis.get(name)
+            return float(section.get("score") or 0.0) if isinstance(section, dict) else 0.0
+
+        def add(card_id: str, title: str, why: str, *, priority: str = "medium") -> None:
+            if title.lower() in existing_titles:
+                return
+            out.append(SkinScanPipeline._recommendation_card(card_id, title, why, priority=priority))
+            existing_titles.add(title.lower())
+
+        if score("acne") > 35:
+            add("acne_support", "Use acne-conscious basics", "Acne-like visual indicators are elevated; use a gentle cleanser and non-comedogenic moisturizer.", priority="high")
+        if score("pigmentation") > 35:
+            add("tone_support", "Prioritize sunscreen for uneven tone", "Pigmentation-like contrast is elevated; daily sunscreen helps reduce visible tone worsening.", priority="high")
+        if score("oiliness") > 35:
+            add("oiliness_support", "Use lightweight layers", "Oiliness-like shine is elevated; lighter gel textures may feel better than heavy occlusive layers.")
+        if score("dryness") > 35:
+            add("barrier_support", "Support the skin barrier", "Dryness/barrier-like texture is elevated; humectants and barrier-support moisturizers may help comfort.")
+        if score("redness") > 25:
+            add("redness_support", "Keep products fragrance-free", "Redness-like visual indicators are elevated; avoid fragrance, essential oils, and harsh acids if they irritate.")
+        if score("aging") > 35:
+            add("fine_line_support", "Prioritize sunscreen and hydration", "Fine-line/texture indicators are elevated; sunscreen and hydration are low-risk foundations.")
+        if not out:
+            out.append(SkinScanPipeline._recommendation_card("simple_routine", "Maintain a simple routine", "No single visual indicator dominated this scan; keep cleanser, moisturizer, and sunscreen consistent."))
+        return out[:8]
+
+    @staticmethod
+    def _recommendation_card(card_id: str, title: str, why: str, *, priority: str = "medium") -> dict[str, Any]:
+        return {
+            "id": card_id,
+            "title": title,
+            "category": "skin_scan",
+            "priority": priority,
+            "when": "daily",
+            "why": why,
+            "safety_note": "AI-estimated skincare guidance only. Not a medical diagnosis.",
+            "avoid_if": "Stop or simplify if irritation occurs; consult a dermatologist for medical concerns.",
+        }
 
     @staticmethod
     def _module_status(reports: dict[str, Any], segmentation: dict[str, Any]) -> dict[str, Any]:

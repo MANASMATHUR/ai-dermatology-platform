@@ -50,11 +50,36 @@ def test_final_skin_scan_contract_no_weights_no_fake_predictions(tmp_path, monke
         "skin_tone_report",
         "skin_type_report",
         "recommended_next_steps",
+        "recommendations",
+        "recommendation_status",
         "disclaimer",
         "masks",
         "heatmaps",
+        "summary",
+        "overall_score",
+        "analysis",
     }
     assert required <= set(out)
+    assert out["success"] is True
+    assert out["status"] == "success"
+    assert isinstance(out["summary"], str)
+    assert out["recommendation_status"] == "generated"
+    assert out["recommendations"]
+    assert out["routine"]["morning"]
+    assert out["routine"]["night"]
+    assert out["ingredient_guidance"]["helpful"]
+    assert "Not a medical diagnosis" in out["recommendation_disclaimer"]
+    for card in out["recommendations"]:
+        assert set(card) >= {"id", "title", "category", "priority", "when", "why", "safety_note", "avoid_if"}
+        assert card["priority"] in {"low", "medium", "high"}
+        text = " ".join(str(card.get(key, "")) for key in ("title", "why", "safety_note")).lower()
+        assert "prescription" not in text
+        assert "diagnosis" not in text or "not a medical diagnosis" in text
+    assert set(out["analysis"]) >= {"acne", "pigmentation", "aging", "skin_tone"}
+    for section_name in ("acne", "pigmentation", "aging", "skin_tone"):
+        section = out["analysis"][section_name]
+        assert set(section) >= {"status", "score", "method", "summary", "details"}
+        assert isinstance(section["summary"], str)
     assert out["acne_report"]["model_status"]["status"] == "model_not_available"
     assert out["acne_report"]["detections"] == []
     assert not any(str(v).startswith("/home/") for v in out["masks"].values() if isinstance(v, str))

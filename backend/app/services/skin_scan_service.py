@@ -18,7 +18,7 @@ from fastapi import UploadFile
 
 from backend.app.core.config import settings
 from backend.app.db.supabase_client import BUCKET_OVERLAYS, upload_file
-from backend.app.services.upload_image_validation import sanitize_upload_filename, validate_upload_bytes
+from backend.app.services.upload_image_validation import decode_upload_image_bgr, sanitize_upload_filename, validate_upload_bytes
 from backend.app.ai.pipelines.skin_scan_pipeline import SkinScanPipeline
 from backend.app.ai.quality.image_quality import evaluate_image_quality
 from backend.app.ai.utils.json_utils import json_safe as ai_json_safe
@@ -55,11 +55,24 @@ def _upload_png_sync(user_id: str, scan_id: str, filename: str, image_bgr: np.nd
 
 
 def _decode_upload_bytes(raw: bytes) -> np.ndarray:
-    arr = np.frombuffer(raw, dtype=np.uint8)
-    img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
-    if img is None or img.size == 0:
-        raise ValueError("Could not decode image bytes.")
-    return img
+    try:
+        return decode_upload_image_bgr(raw)
+    except ValueError as exc:
+        raise ValueError("image_decode_failed") from exc
+
+
+def _public_reason_codes(codes: list[str] | tuple[str, ...] | None) -> list[str]:
+    aliases = {
+        "face_not_visible": "no_face",
+        "extreme_blur": "blurry",
+        "too_dark": "low_light",
+    }
+    out: list[str] = []
+    for code in codes or []:
+        public = aliases.get(str(code), str(code))
+        if public and public not in out:
+            out.append(public)
+    return out
 
 
 class SkinScanService:
@@ -91,7 +104,7 @@ class SkinScanService:
             validate_upload_bytes(
                 raw,
                 declared_content_type=file.content_type,
-                original_filename=safe_name or "upload",
+                original_filename=file.filename,
                 max_bytes=settings.SKIN_ANALYSIS_MAX_UPLOAD_BYTES,
                 max_pixels=settings.SKIN_ANALYSIS_MAX_IMAGE_PIXELS,
             )
@@ -155,8 +168,13 @@ class SkinScanService:
         try:
             image_bgr = _decode_upload_bytes(raw)
         except ValueError:
-            logger.warning("decode_failed", extra=log_extra)
-            return {"success": False, "error_code": "decode_failed", "message": _upload_validation_message("decode_failed"), "request_id": rid}
+            logger.warning("image_decode_failed", extra=log_extra)
+            return {
+                "success": False,
+                "error_code": "image_decode_failed",
+                "message": _upload_validation_message("image_decode_failed"),
+                "request_id": rid,
+            }
 
         if settings.is_test:
             return {
@@ -190,9 +208,10 @@ class SkinScanService:
             }
 
         if not qual.get("passed"):
+            public_reason_codes = _public_reason_codes(qual.get("reason_codes", []))
             logger.info(
                 "scan_rejected_image_quality",
-                extra={**log_extra, "reason_codes": qual.get("reason_codes")},
+                extra={**log_extra, "reason_codes": public_reason_codes},
             )
             return {
                 "success": False,
@@ -200,8 +219,9 @@ class SkinScanService:
                 "request_id": rid,
                 "user_id": uid,
                 "message": "Image quality checks did not pass.",
-                "reason_codes": qual.get("reason_codes", []),
+                "reason_codes": public_reason_codes,
                 "image_quality": ai_json_safe(qual),
+                "face": ai_json_safe(qual.get("face")),
                 "disclaimer": _DISCLAIMER,
             }
 
@@ -276,13 +296,30 @@ class SkinScanService:
 
         response_body: dict[str, Any] = {
             "success": True,
+            "status": "success",
             "request_id": rid,
             "user_id": uid,
             "scan_id": scan_id,
             "message": "Skin analysis completed successfully.",
+            "summary": scan_core.get("summary"),
+            "overall_score": scan_core.get("overall_score"),
+            "analysis": scan_core.get("analysis"),
             "disclaimer": scan_core.get("disclaimer", _DISCLAIMER),
             "label": "AI-estimated visual indicators",
             "image_quality": scan_core.get("quality"),
+            "face": scan_core.get("face"),
+            "masks": scan_core.get("masks") or {},
+            "heatmaps": scan_core.get("heatmaps") or {},
+            "recommendations": scan_core.get("recommendations") or [],
+            "routine": scan_core.get("routine") or {"morning": [], "night": [], "weekly": []},
+            "ingredient_guidance": scan_core.get("ingredient_guidance") or {},
+            "recommendation_status": scan_core.get("recommendation_status", "not_generated"),
+            "recommendation_disclaimer": scan_core.get("recommendation_disclaimer"),
+            **(
+                {"recommendation_error": scan_core["recommendation_error"]}
+                if scan_core.get("recommendation_error")
+                else {}
+            ),
             "scan_report": ai_json_safe(scan_core),
             "module_status": scan_core.get("module_status"),
             "timings_ms": scan_core.get("timings_ms"),
@@ -341,10 +378,15 @@ class SkinScanService:
 def _upload_validation_message(code: str) -> str:
     return {
         "empty_file": "Empty image file.",
+        "missing_image": "Missing image file (multipart field 'image').",
+        "insufficient_frames": "At least front, left, and right frames are required.",
+        "insufficient_angles": "The live scan needs front, slight-left, and slight-right frames.",
         "file_too_large": "Image exceeds maximum upload size.",
+        "unsupported_file_type": "Please upload a JPG, PNG, or WebP image.",
         "not_an_image": "File is not a supported image format.",
         "content_type_mismatch": "Content-Type does not match image data.",
         "extension_mismatch": "File extension does not match image data.",
         "decode_failed": "Could not decode image bytes.",
+        "image_decode_failed": "Could not read this image. Try a standard JPG, PNG, or WebP.",
         "image_too_large": "Image dimensions exceed the allowed maximum.",
     }.get(code, "Invalid image upload.")

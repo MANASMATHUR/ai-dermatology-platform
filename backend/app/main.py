@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from backend.app.core.config import settings
 from backend.app.core.logging import configure_logging
@@ -33,8 +34,16 @@ from backend.app.api.routes.face_scan import router as face_scan_router
 from backend.app.api.routes.analysis import router as analysis_router
 from backend.app.api.routes.skin_journey import router as skin_journey_router
 
+_STORAGE_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "storage")
+
 configure_logging()
 logger = logging.getLogger(__name__)
+
+FRONTEND_CORS_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://0.0.0.0:5173",
+]
 
 
 @asynccontextmanager
@@ -83,7 +92,7 @@ app.add_middleware(LoggingMiddleware)
 app.add_middleware(RateLimitMiddleware, requests_per_window=120, window_seconds=60)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.CORS_ORIGINS,
+    allow_origins=list(dict.fromkeys([*settings.CORS_ORIGINS, *FRONTEND_CORS_ORIGINS])),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -107,6 +116,9 @@ app.include_router(upload_router)
 app.include_router(face_scan_router)
 app.include_router(analysis_router)
 app.include_router(skin_journey_router)
+
+if os.path.isdir(_STORAGE_DIR):
+    app.mount("/storage", StaticFiles(directory=_STORAGE_DIR), name="storage")
 
 
 # ── Root ──────────────────────────────────────────────────────────────────────
